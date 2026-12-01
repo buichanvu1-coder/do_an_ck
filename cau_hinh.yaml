@@ -1,0 +1,58 @@
+# cau_hinh.yaml - khung cho giai doan khao sat (truoc tuan 11)
+# Moi muc do mot nguoi so huu; chi sua muc cua minh.
+
+chung:
+  thu_muc_tho: data/raw          # duong dan tuong doi, tinh tu thu muc goc kho
+  seed: 2026
+
+khao_sat:                        # muc dung cho notebooks/1.0-khao-sat-ban-dau.ipynb
+  # Ten logic (ben trai) -> tep csv trong thu_muc_tho. Code chi dung ten logic.
+  bang:
+    don_hang:   olist_orders_dataset.csv
+    muc_don:    olist_order_items_dataset.csv
+    danh_gia:   olist_order_reviews_dataset.csv
+    nguoi_ban:  olist_sellers_dataset.csv
+    khach_hang: olist_customers_dataset.csv
+    toa_do:     olist_geolocation_dataset.csv
+
+  # Vai tro cot (ben trai) -> ten cot that trong csv.
+  cot:
+    ma_don: order_id
+    ma_khach: customer_id
+    ma_nguoi_ban: seller_id
+    ma_muc_don: order_item_id
+    ma_danh_gia: review_id
+    trang_thai: order_status
+    ngay_giao: order_delivered_customer_date
+    diem: review_score
+    zip_khach: customer_zip_code_prefix
+    zip_nguoi_ban: seller_zip_code_prefix
+    zip_toa_do: geolocation_zip_code_prefix
+
+  do_dai_ma_vung: 5              # ma vung bi mat so 0 dau khi doc thanh so nguyen
+  dung_luong_toi_thieu_mb: 5     # dieu kien 2 cua muc 3.11 (tep >= 5 MB)
+
+  ghep:                            
+    goc: don_hang                  # bang chinh: moi dong la mot don
+    so_dong_toi_thieu: 20000       # dieu kien 3 cua muc 3.11
+    buoc:
+      - phai: danh_gia
+        khoa: [ma_don]             # vai tro cot, tra trong khao_sat.cot
+        quan_he: one_to_many       # don_hang duy nhat khoa; danh_gia co the trung ma don
+
+  khuyet_tat:                      # chi de DEM bang chung 3/4, khong de sua
+    cot_ngay:
+      - order_purchase_timestamp
+      - order_approved_at
+      - order_delivered_carrier_date
+      - order_delivered_customer_date
+      - order_estimated_delivery_date
+      - review_creation_date
+      - review_answer_timestamp
+    cot_khoa_trung: [order_id, review_id]
+    cot_danh_muc: [order_status]
+  
+nap: {}                   
+lam_sach: {}
+phan_tich: {}
+bieu_do: {}

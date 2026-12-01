@@ -1,0 +1,28 @@
+# Du lieu va ket qua chay tu dong
+data/raw/*
+!data/raw/.gitkeep
+data/interim/*
+!data/interim/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+data/external/*
+!data/external/.gitkeep
+
+ket_qua/*
+!ket_qua/.gitkeep
+
+# Moi truong Python & cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Jupyter & he dieu hanh
+.ipynb_checkpoints/
+notebooks/test.ipynb
+.DS_Store
+Thumbs.db
