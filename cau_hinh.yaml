@@ -5,6 +5,9 @@
 #==== Vu: CHUNG & KHAO SAT ====
 chung:
   thu_muc_tho: data/raw          # duong dan tuong doi, tinh tu thu muc goc kho
+  thu_muc_trung_gian: data/interim   # dau ra giai doan nap
+  thu_muc_xu_ly: data/processed      # dau ra giai doan lam sach
+  thu_muc_ket_qua: ket_qua           # bang, hinh, tom_tat.json, nhat_ky.log
   seed: 2026
 
 khao_sat:                        # muc dung cho notebooks/1.0-khao-sat-ban-dau.ipynb
@@ -34,7 +37,7 @@ khao_sat:                        # muc dung cho notebooks/1.0-khao-sat-ban-dau.i
   do_dai_ma_vung: 5              # ma vung bi mat so 0 dau khi doc thanh so nguyen
   dung_luong_toi_thieu_mb: 5     # dieu kien 2 cua muc 3.11 (tep >= 5 MB)
 
-  ghep:                            
+  ghep:
     goc: don_hang                  # bang chinh: moi dong la mot don
     so_dong_toi_thieu: 20000       # dieu kien 3 cua muc 3.11
     buoc:
@@ -56,15 +59,24 @@ khao_sat:                        # muc dung cho notebooks/1.0-khao-sat-ban-dau.i
 #========
 
 
-nap: {
-  sha256:
+nap:                             # B so huu
+  nguon:                         # ten logic, loai doc (csv|json), tep trong thu muc du lieu tho
+    - {ten: don_hang, loai: csv, tep: olist_orders_dataset.csv}
+    - {ten: danh_gia, loai: csv, tep: olist_order_reviews_dataset.csv}
+  ghep:                          # chi ghep, KHONG lam sach
+    goc: don_hang
+    buoc:
+      - phai: danh_gia
+        khoa: [order_id]         # ten cot that
+        quan_he: one_to_many
+  sha256:                        # de kiem tra data/raw khong doi byte nao
     olist_customers_dataset.csv: "983a422239e1712ded753b3bf9ecf47dc73f144d306029dcfa99e70a226883d2"
     olist_geolocation_dataset.csv: "b514f6fc991b9566aeba02aa5d67e2c3630f034b60a0e05aa0d082a3b66d88d6"
     olist_order_items_dataset.csv: "0bc4d068c4fe38cbb01bd90e8746e3c613fe7b4baef75fab7b0e329701c3e279"
     olist_order_reviews_dataset.csv: "012b61c7593e34f51fa614efdf802b9c7056ce6aae5307ddb93236e7cfc797d7"
     olist_orders_dataset.csv: "8df58ef3d2d7e9944010f7beecd9b75367f5588ec6e3c91cec19ae3345ef9ecf"
     olist_sellers_dataset.csv: "1f643d2b950373b85735e7794b20986f528d7a000432e7c6f9bcbb44d0846a0e"
-}                   
+
 lam_sach: {}
 phan_tich: {}
 bieu_do: {}
