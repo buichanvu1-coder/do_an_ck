@@ -56,7 +56,7 @@ khao_sat:                        # muc dung cho notebooks/1.0-khao-sat-ban-dau.i
 #========
 
 
-nap: {
+nap: 
   sha256:
     olist_customers_dataset.csv: "983a422239e1712ded753b3bf9ecf47dc73f144d306029dcfa99e70a226883d2"
     olist_geolocation_dataset.csv: "b514f6fc991b9566aeba02aa5d67e2c3630f034b60a0e05aa0d082a3b66d88d6"
@@ -64,7 +64,17 @@ nap: {
     olist_order_reviews_dataset.csv: "012b61c7593e34f51fa614efdf802b9c7056ce6aae5307ddb93236e7cfc797d7"
     olist_orders_dataset.csv: "8df58ef3d2d7e9944010f7beecd9b75367f5588ec6e3c91cec19ae3345ef9ecf"
     olist_sellers_dataset.csv: "1f643d2b950373b85735e7794b20986f528d7a000432e7c6f9bcbb44d0846a0e"
-}                   
-lam_sach: {}
+                  
+lam_sach: 
+  khoa_trung: [order_id]
+  giu_ban_ghi: {sap_xep_theo: review_answer_timestamp, giu: cuoi}
+  trang_thai_hop_le: [delivered]
+  cot_ngay: [order_purchase_timestamp, order_delivered_customer_date, order_estimated_delivery_date, review_creation_date, review_answer_timestamp]
+  ma_vung: {cac_cot: [customer_zip_code_prefix, seller_zip_code_prefix, geolocation_zip_code_prefix], do_dai: 5}
+  cot_danh_muc: [customer_city, customer_state, seller_city, seller_state]
+  chuan_hoa: {bo_dau: true, ha_chu: true, cat_khoang_trang: true}
+  diem_hop_le: [1, 5]
+  cot_khong_duoc_thieu: [order_id, review_score, order_purchase_timestamp, order_delivered_customer_date, order_estimated_delivery_date]
+
 phan_tich: {}
 bieu_do: {}
