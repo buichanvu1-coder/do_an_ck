@@ -88,5 +88,25 @@ lam_sach:
   diem_hop_le: [1, 5]
   cot_khong_duoc_thieu: [order_id, review_score, order_purchase_timestamp, order_delivered_customer_date, order_estimated_delivery_date]
 
-phan_tich: {}
-bieu_do: {}
+phan_tich:
+  cot_ma_don: order_id                         
+  cot_ngay_mua: order_purchase_timestamp       
+  cot_ngay_giao: order_delivered_customer_date 
+  cot_ngay_du_kien: order_estimated_delivery_date 
+  cot_diem: review_score                       
+  don_vi_thoi_gian: ngay                       
+  don_vi_tre: ngay                             
+  ky_tong_hop: M                               
+  nguong_don_toi_thieu: 1                      
+  tep_bang_tong_hop: bang_tong_hop_theo_ky.csv 
+  tep_tom_tat: tom_tat.json                    
+
+bieu_do:
+  dpi: 150                                    
+  kich_thuoc: [10, 6]                          
+  dinh_dang: png                               
+  danh_sach:                                   
+    - ty_le_giao_tre_theo_thang.png
+    - diem_danh_gia_dung_hen_va_tre.png
+    - tuong_quan_thoi_gian_va_diem.png
+    - tang_truong_don_va_ty_le_tre.png
