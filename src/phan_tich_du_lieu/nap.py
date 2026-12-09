@@ -1,10 +1,38 @@
 """Giai doan nap: doc cac nguon tho va hop nhat thanh mot bang.
 
-Cac lop NapCsv, NapJson, GhepBang, TrinhNap se duoc bo sung o giai doan lap trinh loi.
 """
 from pathlib import Path
 
 import pandas as pd
+
+from .lop_co_so import BangRongError, BoNap
+
+
+class NapCsv(BoNap):
+    """Doc mot tep csv thanh DataFrame."""
+
+    def doc(self) -> pd.DataFrame:
+        """Doc tep CSV va tra ve bang du lieu."""
+        if not self.duong_dan.is_file():
+            raise FileNotFoundError(
+                f"Khong tim thay tep CSV: {self.duong_dan}"
+            )
+
+        try:
+            bang = pd.read_csv(self.duong_dan)
+        except pd.errors.EmptyDataError as loi:
+            raise BangRongError(
+                f"Tep CSV rong: {self.duong_dan}"
+            ) from loi
+
+        if bang.empty:
+            raise BangRongError(
+                f"Tep CSV khong co ban ghi: {self.duong_dan}"
+            )
+
+        self._so_dong = len(bang)
+        return bang
+
 
 
 def nap_du_lieu(duong_dan: str | Path) -> pd.DataFrame:
