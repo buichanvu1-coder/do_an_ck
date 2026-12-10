@@ -4,9 +4,11 @@ Lop BoLamSach se duoc bo sung o giai doan lap trinh loi.
 """
 from __future__ import annotations
 
-import pandas as pd
 import logging
 from typing import Any
+
+import pandas as pd
+
 from .lop_co_so import BangRongError, ThieuCotError
 
 logger = logging.getLogger(__name__)
@@ -51,8 +53,8 @@ class BoLamSach:
         self.giu_ban_ghi: str = str(cfg.get("giu_ban_ghi", "last"))
 
     def kiem_tra_dau_vao(self, df: pd.DataFrame) -> None:
-        """Kiểm tra bảng có rỗng không (ném BangRongError) và có đủ các cột bắt buộc không (ném ThieuCotError).
-        """
+        """Kiểm tra bảng có rỗng không (ném BangRongError) và 
+        có đủ các cột bắt buộc không (ném ThieuCotError)."""
         if df.empty:
             raise BangRongError("Bang du lieu dau vao de lam sach dang rong")
         cot_thieu = [cot for cot in self.cot_bat_buoc if cot not in df.columns]
@@ -174,22 +176,41 @@ def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:
     Ngoai le:
         BangRongError: khi mot trong hai bang khong co dong nao.
     """
-    so_dong_truoc = len(truoc)
-    so_dong_sau = len(sau)
-    so_dong_loai = so_dong_truoc - so_dong_sau
-    ty_le_giu_lai = (
-        round((so_dong_sau / so_dong_truoc) * 100,
-              2) if so_dong_truoc > 0 else 0.0
+    if truoc.empty or sau.empty:
+        raise BangRongError("Bang truoc khi lam sach dang rong")
+
+    so_nan_truoc = int(truoc.isna().sum().sum())
+    so_nan_sau = int(sau.isna().sum().sum())
+    gia_tri_thieu = so_nan_truoc - so_nan_sau
+
+    khoa_trung = ["order_id"]
+    if all(cot in truoc.columns for cot in khoa_trung) and all(
+        cot in sau.columns for cot in khoa_trung
+    ):
+        trung_truoc = int(truoc.duplicated(subset=khoa_trung).sum())
+        trung_sau = int(sau.duplicated(subset=khoa_trung).sum())
+    else:
+        trung_truoc = int(truoc.duplicated().sum())
+        trung_sau = int(sau.duplicated().sum())
+    ban_ghi_trung = trung_truoc - trung_sau
+
+    cot_chung = [cot for cot in truoc.columns if cot in sau.columns]
+    kieu_sai = sum(
+        1 for cot in cot_chung if str(truoc[cot].dtype) != str(sau[cot].dtype)
     )
 
-    thieu_theo_cot: dict[str, int] = {
-        str(cot): int(so_luong) for cot, so_luong in sau.isna().sum().items()
-    }
+    cot_danh_muc_ung_vien = ["customer_city", "customer_state"]
+    danh_muc_chuan_hoa = 0
+    for cot in cot_danh_muc_ung_vien:
+        if cot in truoc.columns and cot in sau.columns:
+            truc_quan_truoc = int(truoc[cot].dropna().nunique())
+            truc_quan_sau = int(sau[cot].dropna().nunique())
+            if truc_quan_truoc > truc_quan_sau:
+                danh_muc_chuan_hoa += truc_quan_truoc - truc_quan_sau
 
     return {
-        "so_dong_truoc": so_dong_truoc,
-        "so_dong_sau": so_dong_sau,
-        "so_dong_bi_loai": so_dong_loai,
-        "ty_le_giu_lai_phan_tram": ty_le_giu_lai,
-        "so_luong_thieu_con_lai": thieu_theo_cot,
+        "gia_tri_thieu": int(gia_tri_thieu),
+        "ban_ghi_trung": int(ban_ghi_trung),
+        "kieu_sai": int(kieu_sai),
+        "danh_muc_chuan_hoa": int(danh_muc_chuan_hoa),
     }
