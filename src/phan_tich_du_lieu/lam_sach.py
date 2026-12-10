@@ -1,11 +1,5 @@
 """Giai doan lam sach: xu ly thieu, trung, sai kieu va chuan hoa danh muc."""
 
-<<<<<<< Updated upstream
-Lop BoLamSach se duoc bo sung o giai doan lap trinh loi.
-"""
-import pandas as pd
-
-=======
 from __future__ import annotations
 
 import logging
@@ -61,6 +55,7 @@ def _lay_muc_lam_sach(cau_hinh: CauHinh | dict[str, Any] | None = None) -> dict[
             muc = du_lieu.get("lam_sach")
             if isinstance(muc, dict):
                 return dict(muc)
+
     try:
         muc = cau_hinh.lay("lam_sach")  # type: ignore[call-arg]
         if isinstance(muc, dict):
@@ -365,7 +360,6 @@ class BoLamSach:
         )
         return buoc_3
 
->>>>>>> Stashed changes
 
 def lam_sach(df: pd.DataFrame) -> pd.DataFrame:
     """Lam sach bang da hop nhat theo quy tac trong cau_hinh.yaml.
@@ -382,7 +376,8 @@ def lam_sach(df: pd.DataFrame) -> pd.DataFrame:
         BangRongError: khi df khong co dong nao hoac rong sau khi loc.
         ThieuCotError: khi df thieu cot bat buoc khai bao trong cau hinh.
     """
-    raise NotImplementedError("lam_sach chua cai dat")
+    bo_lam_sach = BoLamSach()
+    return bo_lam_sach.xu_ly(df)
 
 
 def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:
@@ -404,9 +399,6 @@ def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:
     Ngoai le:
         BangRongError: khi mot trong hai bang khong co dong nao.
     """
-<<<<<<< Updated upstream
-    raise NotImplementedError("thong_ke_lam_sach chua cai dat")
-=======
     if truoc.empty or sau.empty:
         raise BangRongError("Bang truoc hoac sau khi lam sach dang rong.")
 
@@ -460,4 +452,3 @@ def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:
         "kieu_sai": int(kieu_sai),
         "danh_muc_chuan_hoa": int(danh_muc_chuan_hoa),
     }
->>>>>>> Stashed changes
