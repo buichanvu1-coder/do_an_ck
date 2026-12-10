@@ -9,10 +9,21 @@ from .lop_co_so import BangRongError, BoNap
 
 
 class NapCsv(BoNap):
-    """Doc mot tep csv thanh DataFrame."""
+    """Doc mot tep CSV thanh DataFrame."""
 
     def doc(self) -> pd.DataFrame:
-        """Doc tep CSV va tra ve bang du lieu."""
+        """Doc tep CSV va tra ve bang du lieu.
+
+        Tham so:
+            Khong co.
+
+        Tra ve:
+            Bang du lieu pandas DataFrame.
+
+        Ngoai le:
+            FileNotFoundError: Khi khong tim thay tep CSV.
+            BangRongError: Khi tep CSV rong hoac khong co ban ghi.
+        """
         if not self.duong_dan.is_file():
             raise FileNotFoundError(
                 f"Khong tim thay tep CSV: {self.duong_dan}"
@@ -33,6 +44,43 @@ class NapCsv(BoNap):
         self._so_dong = len(bang)
         return bang
 
+
+class NapJson(BoNap):
+    """Doc mot tep JSON thanh DataFrame."""
+
+    def doc(self) -> pd.DataFrame:
+        """Doc tep JSON va tra ve bang du lieu.
+
+        Tham so:
+            Khong co.
+
+        Tra ve:
+            Bang du lieu doc duoc.
+
+        Ngoai le:
+            FileNotFoundError: Khi khong tim thay tep JSON.
+            BangRongError: Khi tep JSON rong hoac khong co ban ghi.
+            ValueError: Khi noi dung JSON khong hop le.
+        """
+        if not self.duong_dan.is_file():
+            raise FileNotFoundError(
+                f"Khong tim thay tep JSON: {self.duong_dan}"
+            )
+
+        if self.duong_dan.stat().st_size == 0:
+            raise BangRongError(
+                f"Tep JSON rong: {self.duong_dan}"
+            )
+
+        bang = pd.read_json(self.duong_dan)
+
+        if bang.empty:
+            raise BangRongError(
+                f"Tep JSON khong co ban ghi: {self.duong_dan}"
+            )
+
+        self._so_dong = len(bang)
+        return bang
 
 
 def nap_du_lieu(duong_dan: str | Path) -> pd.DataFrame:
