@@ -1,8 +1,12 @@
 import pandas as pd
 import pytest
 
-from phan_tich_du_lieu.nap import NapCsv, NapJson
-from phan_tich_du_lieu.lop_co_so import BangRongError, ThieuCotError
+from phan_tich_du_lieu.nap import GhepBang, NapCsv, NapJson
+from phan_tich_du_lieu.lop_co_so import (
+    BangRongError,
+    KhoaTrungError,
+    ThieuCotError,
+)
 
 
 def test_nap_csv_doc_file_hop_le(tmp_path):
@@ -117,3 +121,57 @@ def test_nap_csv_chuyen_cot_ngay_sang_datetime(tmp_path):
     assert pd.api.types.is_datetime64_any_dtype(ket_qua["ngay"])
     assert ket_qua.loc[0, "ngay"] == pd.Timestamp("2026-12-10")
     assert pd.isna(ket_qua.loc[1, "ngay"])
+
+
+def test_ghep_bang_one_to_many_ghep_duoc_bang_co_khoa_lap():
+    bang_goc = pd.DataFrame(
+        {
+            "order_id": ["A", "B"],
+            "order_status": ["delivered", "canceled"],
+        }
+    )
+    bang_phai = pd.DataFrame(
+        {
+            "order_id": ["A", "A", "B"],
+            "review_score": [5, 4, 3],
+        }
+    )
+    bo_ghep = GhepBang(khoa=("order_id",), quan_he="one_to_many")
+
+    ket_qua = bo_ghep.ghep(bang_goc, bang_phai)
+
+    mong_doi = pd.DataFrame(
+        {
+            "order_id": ["A", "A", "B"],
+            "order_status": ["delivered", "delivered", "canceled"],
+            "review_score": [5, 4, 3],
+        }
+    )
+    pd.testing.assert_frame_equal(ket_qua, mong_doi)
+
+
+def test_ghep_bang_bao_loi_khi_khoa_bang_goc_bi_trung():
+    bang_goc = pd.DataFrame({"order_id": ["A", "A"]})
+    bang_phai = pd.DataFrame({"order_id": ["A"], "review_score": [5]})
+    bo_ghep = GhepBang(khoa=("order_id",), quan_he="one_to_many")
+
+    with pytest.raises(KhoaTrungError):
+        bo_ghep.ghep(bang_goc, bang_phai)
+
+
+def test_ghep_bang_bao_loi_khi_thieu_cot_khoa():
+    bang_goc = pd.DataFrame({"ma_don": ["A"]})
+    bang_phai = pd.DataFrame({"order_id": ["A"], "review_score": [5]})
+    bo_ghep = GhepBang(khoa=("order_id",), quan_he="one_to_many")
+
+    with pytest.raises(ThieuCotError):
+        bo_ghep.ghep(bang_goc, bang_phai)
+
+
+def test_ghep_bang_bao_loi_khi_bang_rong():
+    bang_goc = pd.DataFrame(columns=["order_id"])
+    bang_phai = pd.DataFrame({"order_id": ["A"], "review_score": [5]})
+    bo_ghep = GhepBang(khoa=("order_id",), quan_he="one_to_many")
+
+    with pytest.raises(BangRongError):
+        bo_ghep.ghep(bang_goc, bang_phai)

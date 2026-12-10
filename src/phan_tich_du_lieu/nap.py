@@ -6,7 +6,13 @@ from pathlib import Path
 
 import pandas as pd
 
-from .lop_co_so import BangRongError, BoNap, ThieuCotError
+from .lop_co_so import (
+    BangRongError,
+    BoNap,
+    CauHinhError,
+    KhoaTrungError,
+    ThieuCotError,
+)
 
 
 class NapCsv(BoNap):
@@ -116,6 +122,84 @@ class NapJson(BoNap):
 
         self._so_dong = len(bang)
         return bang
+
+
+class GhepBang:
+    """Ghep hai bang theo khoa va quan he da khai bao."""
+
+    _QUAN_HE_HOP_LE = {
+        "one_to_one",
+        "one_to_many",
+        "many_to_one",
+        "many_to_many",
+    }
+
+    def __init__(
+        self,
+        khoa: Sequence[str],
+        quan_he: str = "one_to_many",
+    ) -> None:
+        """Khoi tao bo ghep bang.
+
+        Tham so:
+            khoa: Danh sach cot khoa dung de ghep.
+            quan_he: Quan he khoa giua bang goc va bang phai.
+
+        Tra ve:
+            Khong co.
+
+        Ngoai le:
+            CauHinhError: Khi khoa hoac quan he khong hop le.
+        """
+        if isinstance(khoa, str) or not khoa:
+            raise CauHinhError("Danh sach khoa ghep khong duoc rong.")
+
+        if quan_he not in self._QUAN_HE_HOP_LE:
+            raise CauHinhError(f"Quan he ghep khong hop le: {quan_he}")
+
+        self.khoa = tuple(khoa)
+        self.quan_he = quan_he
+
+    def ghep(
+        self,
+        bang_goc: pd.DataFrame,
+        bang_phai: pd.DataFrame,
+    ) -> pd.DataFrame:
+        """Ghep bang phai vao bang goc bang phep ghep trai.
+
+        Tham so:
+            bang_goc: Bang chinh can duoc giu lai.
+            bang_phai: Bang bo sung du lieu.
+
+        Tra ve:
+            Bang sau khi ghep theo cac cot khoa.
+
+        Ngoai le:
+            BangRongError: Khi mot trong hai bang khong co dong.
+            ThieuCotError: Khi mot bang thieu cot khoa.
+            KhoaTrungError: Khi khoa khong theo dung quan he da khai bao.
+        """
+        if bang_goc.empty or bang_phai.empty:
+            raise BangRongError("Khong the ghep bang rong.")
+
+        thieu_goc = [cot for cot in self.khoa if cot not in bang_goc.columns]
+        thieu_phai = [cot for cot in self.khoa if cot not in bang_phai.columns]
+        if thieu_goc or thieu_phai:
+            raise ThieuCotError(
+                f"Bang goc thieu {thieu_goc}; bang phai thieu {thieu_phai}."
+            )
+
+        try:
+            return bang_goc.merge(
+                bang_phai,
+                on=list(self.khoa),
+                how="left",
+                validate=self.quan_he,
+            )
+        except pd.errors.MergeError as loi:
+            raise KhoaTrungError(
+                f"Khoa khong tuan thu quan he {self.quan_he}."
+            ) from loi
 
 
 def nap_du_lieu(duong_dan: str | Path) -> pd.DataFrame:
