@@ -2,7 +2,7 @@ import pandas as pd
 import pytest
 
 from phan_tich_du_lieu.nap import NapCsv, NapJson
-from phan_tich_du_lieu.lop_co_so import BangRongError
+from phan_tich_du_lieu.lop_co_so import BangRongError, ThieuCotError
 
 
 def test_nap_csv_doc_file_hop_le(tmp_path):
@@ -92,3 +92,28 @@ def test_nap_json_bao_loi_khi_json_sai_dinh_dang(tmp_path):
 
     with pytest.raises(ValueError):
         bo_nap.doc()
+
+
+def test_nap_csv_bao_loi_khi_thieu_cot_bat_buoc(tmp_path):
+    tep = tmp_path / "thieu_cot.csv"
+    tep.write_text("review_score\n5\n", encoding="utf-8")
+
+    bo_nap = NapCsv(tep, cot_bat_buoc=["order_id"])
+
+    with pytest.raises(ThieuCotError):
+        bo_nap.doc()
+
+
+def test_nap_csv_chuyen_cot_ngay_sang_datetime(tmp_path):
+    tep = tmp_path / "don_hang.csv"
+    tep.write_text(
+        "order_id,ngay\nA,2026-12-10\nB,ngay_sai\n",
+        encoding="utf-8",
+    )
+
+    bo_nap = NapCsv(tep, cot_ngay=["ngay"])
+    ket_qua = bo_nap.doc()
+
+    assert pd.api.types.is_datetime64_any_dtype(ket_qua["ngay"])
+    assert ket_qua.loc[0, "ngay"] == pd.Timestamp("2026-12-10")
+    assert pd.isna(ket_qua.loc[1, "ngay"])

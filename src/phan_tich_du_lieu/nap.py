@@ -1,15 +1,39 @@
 """Giai doan nap: doc cac nguon tho va hop nhat thanh mot bang.
 
 """
+from collections.abc import Sequence
 from pathlib import Path
 
 import pandas as pd
 
-from .lop_co_so import BangRongError, BoNap
+from .lop_co_so import BangRongError, BoNap, ThieuCotError
 
 
 class NapCsv(BoNap):
-    """Doc mot tep CSV thanh DataFrame."""
+    """Doc CSV, kiem tra cot bat buoc va chuyen cot ngay."""
+
+    def __init__(
+        self,
+        duong_dan: str | Path,
+        cot_bat_buoc: Sequence[str] = (),
+        cot_ngay: Sequence[str] = (),
+    ) -> None:
+        """Khoi tao bo doc CSV voi danh sach cot can co.
+
+        Tham so:
+            duong_dan: Duong dan toi tep CSV.
+            cot_bat_buoc: Danh sach cot phai co trong tep.
+            cot_ngay: Danh sach cot can chuyen sang kieu ngay.
+
+        Tra ve:
+            Khong co.
+
+        Ngoai le:
+            Khong co.
+        """
+        super().__init__(duong_dan)
+        self.cot_bat_buoc = tuple(cot_bat_buoc)
+        self.cot_ngay = tuple(cot_ngay)
 
     def doc(self) -> pd.DataFrame:
         """Doc tep CSV va tra ve bang du lieu.
@@ -23,6 +47,7 @@ class NapCsv(BoNap):
         Ngoai le:
             FileNotFoundError: Khi khong tim thay tep CSV.
             BangRongError: Khi tep CSV rong hoac khong co ban ghi.
+            ThieuCotError: Khi tep thieu cot bat buoc hoac cot ngay.
         """
         if not self.duong_dan.is_file():
             raise FileNotFoundError(
@@ -40,6 +65,16 @@ class NapCsv(BoNap):
             raise BangRongError(
                 f"Tep CSV khong co ban ghi: {self.duong_dan}"
             )
+
+        cot_can_co = tuple(dict.fromkeys(self.cot_bat_buoc + self.cot_ngay))
+        cot_thieu = [cot for cot in cot_can_co if cot not in bang.columns]
+        if cot_thieu:
+            raise ThieuCotError(
+                f"Tep CSV {self.duong_dan} thieu cot bat buoc: {cot_thieu}"
+            )
+
+        for cot in self.cot_ngay:
+            bang[cot] = pd.to_datetime(bang[cot], errors="coerce")
 
         self._so_dong = len(bang)
         return bang
