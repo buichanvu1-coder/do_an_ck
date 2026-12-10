@@ -123,7 +123,7 @@ def test_nap_csv_chuyen_cot_ngay_sang_datetime(tmp_path):
     assert pd.isna(ket_qua.loc[1, "ngay"])
 
 
-def test_ghep_bang_one_to_many_ghep_duoc_bang_co_khoa_lap():
+def test_ghep_bang_one_to_many_tang_dong_khi_khoa_phai_trung():
     bang_goc = pd.DataFrame(
         {
             "order_id": ["A", "B"],
@@ -148,12 +148,45 @@ def test_ghep_bang_one_to_many_ghep_duoc_bang_co_khoa_lap():
         }
     )
     pd.testing.assert_frame_equal(ket_qua, mong_doi)
+    assert len(ket_qua) > len(bang_goc)
+    assert len(ket_qua) == 3
+    assert bo_ghep.so_khoa_mo_coi == 0
+
+
+def test_ghep_bang_dem_khoa_mo_coi_o_bang_phai():
+    bang_goc = pd.DataFrame({"order_id": ["A", "B"]})
+    bang_phai = pd.DataFrame(
+        {
+            "order_id": ["A", "B", "KHONG_CO"],
+            "review_score": [5, 4, 3],
+        }
+    )
+    bo_ghep = GhepBang(khoa=("order_id",), quan_he="one_to_many")
+
+    ket_qua = bo_ghep.ghep(bang_goc, bang_phai)
+
+    assert len(ket_qua) == len(bang_goc)
+    assert bo_ghep.so_khoa_mo_coi == 1
 
 
 def test_ghep_bang_bao_loi_khi_khoa_bang_goc_bi_trung():
     bang_goc = pd.DataFrame({"order_id": ["A", "A"]})
     bang_phai = pd.DataFrame({"order_id": ["A"], "review_score": [5]})
     bo_ghep = GhepBang(khoa=("order_id",), quan_he="one_to_many")
+
+    with pytest.raises(KhoaTrungError):
+        bo_ghep.ghep(bang_goc, bang_phai)
+
+
+def test_ghep_bang_bao_loi_khi_khoa_phai_trung_voi_many_to_one():
+    bang_goc = pd.DataFrame({"order_id": ["A", "B"]})
+    bang_phai = pd.DataFrame(
+        {
+            "order_id": ["A", "A", "B"],
+            "review_score": [5, 4, 3],
+        }
+    )
+    bo_ghep = GhepBang(khoa=("order_id",), quan_he="many_to_one")
 
     with pytest.raises(KhoaTrungError):
         bo_ghep.ghep(bang_goc, bang_phai)
