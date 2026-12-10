@@ -159,6 +159,22 @@ class GhepBang:
 
         self.khoa = tuple(khoa)
         self.quan_he = quan_he
+        self._so_khoa_mo_coi = 0
+
+    @property
+    def so_khoa_mo_coi(self) -> int:
+        """Tra ve so dong bang phai co khoa khong tim thay trong bang goc.
+
+        Tham so:
+            Khong co.
+
+        Tra ve:
+            So dong bang phai co khoa mo coi.
+
+        Ngoai le:
+            Khong co.
+        """
+        return self._so_khoa_mo_coi
 
     def ghep(
         self,
@@ -190,7 +206,7 @@ class GhepBang:
             )
 
         try:
-            return bang_goc.merge(
+            ket_qua = bang_goc.merge(
                 bang_phai,
                 on=list(self.khoa),
                 how="left",
@@ -200,6 +216,42 @@ class GhepBang:
             raise KhoaTrungError(
                 f"Khoa khong tuan thu quan he {self.quan_he}."
             ) from loi
+
+        so_dong_goc = len(bang_goc)
+        so_dong_sau_ghep = len(ket_qua)
+        if so_dong_sau_ghep < so_dong_goc:
+            raise KhoaTrungError("Phep ghep lam giam so dong cua bang goc.")
+
+        quan_he_khong_tang_dong = {"one_to_one", "many_to_one"}
+        if (
+            self.quan_he in quan_he_khong_tang_dong
+            and so_dong_sau_ghep != so_dong_goc
+        ):
+            raise KhoaTrungError(
+                "So dong sau ghep thay doi ngoai quan he da khai bao."
+            )
+
+        khoa_phai = bang_phai.loc[:, list(self.khoa)]
+        khoa_phai_day_du = khoa_phai.notna().all(axis=1)
+        so_khoa_mo_coi = int((~khoa_phai_day_du).sum())
+        if khoa_phai_day_du.any():
+            khoa_goc = (
+                bang_goc.loc[:, list(self.khoa)]
+                .dropna()
+                .drop_duplicates()
+            )
+            doi_chieu = khoa_phai.loc[khoa_phai_day_du].merge(
+                khoa_goc,
+                on=list(self.khoa),
+                how="left",
+                indicator=True,
+            )
+            so_khoa_mo_coi += int(
+                doi_chieu["_merge"].eq("left_only").sum()
+            )
+
+        self._so_khoa_mo_coi = so_khoa_mo_coi
+        return ket_qua
 
 
 def nap_du_lieu(duong_dan: str | Path) -> pd.DataFrame:
