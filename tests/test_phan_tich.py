@@ -93,4 +93,21 @@ def test_tong_hop_theo_quy_va_loc_nguong() -> None:
 
     bang_loc = tong_hop(df, ky="M", nguong_don_toi_thieu=3)
     assert bang_loc.empty    
-    
+
+
+def test_dem_don_duy_nhat_va_thieu_ngay() -> None:
+    df = _tao_du_lieu_mau()
+    dong_trung = df.iloc[[0]].copy()
+    dong_thieu = pd.DataFrame(
+        {
+            "order_id": ["o7"],
+            "order_purchase_timestamp": ["2018-04-01"],
+            "order_delivered_customer_date": [None],
+            "order_estimated_delivery_date": ["2018-04-10"],
+            "review_score": [3],
+        }
+    )
+    df_mo_rong = pd.concat([df, dong_trung, dong_thieu], ignore_index=True)
+    kq = tra_loi_cau_hoi(df_mo_rong)
+    assert kq["tong_so_don"] == 7
+    assert kq["so_cap_tuong_quan_thoi_gian_va_diem"] == 6
