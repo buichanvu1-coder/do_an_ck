@@ -83,3 +83,14 @@ def test_lop_phan_tich() -> None:
     bang, tom_tat = PhanTich({"ky_tong_hop": "M", "nguong_don_toi_thieu": 1}).chay(df)
     assert not bang.empty
     assert "ty_le_giao_tre" in tom_tat
+
+
+def test_tong_hop_theo_quy_va_loc_nguong() -> None:
+    df = _tao_du_lieu_mau()
+    bang_quy = tong_hop(df, ky="Q", nguong_don_toi_thieu=1)
+    assert len(bang_quy) == 1
+    assert bang_quy.loc[0, "so_don"] == 6
+
+    bang_loc = tong_hop(df, ky="M", nguong_don_toi_thieu=3)
+    assert bang_loc.empty    
+    
