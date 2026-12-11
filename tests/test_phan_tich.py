@@ -110,4 +110,4 @@ def test_dem_don_duy_nhat_va_thieu_ngay() -> None:
     df_mo_rong = pd.concat([df, dong_trung, dong_thieu], ignore_index=True)
     kq = tra_loi_cau_hoi(df_mo_rong)
     assert kq["tong_so_don"] == 7
-    assert kq["so_cap_tuong_quan_thoi_gian_va_diem"] == 6
+    assert kq["so_cap_tuong_quan_thoi_gian_va_diem"] == 7

@@ -32,7 +32,8 @@ def _chuan_bi_dac_trung(df: pd.DataFrame) -> pd.DataFrame:
     ngay_du_kien = pd.to_datetime(kq["order_estimated_delivery_date"], errors="coerce")
 
     hieu_s = (ngay_giao.to_numpy() - ngay_mua.to_numpy()).astype("timedelta64[s]")
-    kq["thoi_gian_giao_ngay"] = hieu_s.astype(np.float64) / 86400.0
+    so_giay = np.where(np.isnat(hieu_s), np.nan, hieu_s.astype(np.float64))
+    kq["thoi_gian_giao_ngay"] = so_giay / 86400.0
     kq["giao_tre"] = ngay_giao > ngay_du_kien
     kq["ngay_mua_dt"] = ngay_mua
     return kq
