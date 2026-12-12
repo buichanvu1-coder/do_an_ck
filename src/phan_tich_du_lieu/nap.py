@@ -1,11 +1,13 @@
 """Giai doan nap: doc cac nguon tho va hop nhat thanh mot bang.
 
 """
+import logging
 from collections.abc import Sequence
 from pathlib import Path
 
 import pandas as pd
 
+from .cau_hinh import CauHinh
 from .lop_co_so import (
     BangRongError,
     BoNap,
@@ -13,6 +15,8 @@ from .lop_co_so import (
     KhoaTrungError,
     ThieuCotError,
 )
+
+logger = logging.getLogger(__name__)
 
 
 class NapCsv(BoNap):
@@ -254,6 +258,150 @@ class GhepBang:
         return ket_qua
 
 
+class TrinhNap:
+    """Dieu phoi cac bo doc theo cau hinh."""
+
+    def __init__(
+        self,
+        duong_dan: str | Path,
+        cau_hinh: CauHinh,
+    ) -> None:
+        """Khoi tao trinh nap.
+
+        Tham so:
+            duong_dan: Thu muc chua cac tep du lieu tho.
+            cau_hinh: Cau hinh cua du an.
+
+        Tra ve:
+            Khong co.
+
+        Ngoai le:
+            Khong co.
+        """
+        self.duong_dan = Path(duong_dan)
+        self.cau_hinh = cau_hinh
+
+    def _doc_nguon(self) -> dict[str, pd.DataFrame]:
+        """Doc cac nguon du lieu duoc khai bao trong YAML.
+
+        Tham so:
+            Khong co.
+
+        Tra ve:
+            Cac DataFrame, duoc tra theo ten logic cua nguon.
+
+        Ngoai le:
+            CauHinhError: Khi cau hinh nguon khong hop le.
+            FileNotFoundError: Khi khong tim thay tep nguon.
+            BangRongError: Khi tep rong hoac khong co ban ghi.
+        """
+        danh_sach_nguon = self.cau_hinh.lay("nap", "nguon")
+        if not isinstance(danh_sach_nguon, list) or not danh_sach_nguon:
+            raise CauHinhError("Muc nap.nguon phai la danh sach khong rong.")
+
+        cac_bang: dict[str, pd.DataFrame] = {}
+
+        for nguon in danh_sach_nguon:
+            if not isinstance(nguon, dict):
+                raise CauHinhError("Moi nguon trong nap.nguon phai la dict.")
+
+            ten = nguon.get("ten")
+            loai = nguon.get("loai")
+            tep = nguon.get("tep")
+
+            if not isinstance(ten, str) or not ten.strip():
+                raise CauHinhError("Moi nguon phai co ten logic hop le.")
+            if not isinstance(tep, str) or not tep.strip():
+                raise CauHinhError(f"Nguon {ten} phai co ten tep hop le.")
+            if ten in cac_bang:
+                raise CauHinhError(f"Ten nguon bi trung: {ten}")
+
+            duong_dan_tep = self.duong_dan / tep
+            if loai == "csv":
+                bo_doc = NapCsv(duong_dan_tep)
+            elif loai == "json":
+                bo_doc = NapJson(duong_dan_tep)
+            else:
+                raise CauHinhError(
+                    f"Loai tep cua nguon {ten} khong hop le: {loai!r}"
+                )
+
+            cac_bang[ten] = bo_doc.doc()
+            logger.info(
+                "Da nap nguon %s: %d dong",
+                ten,
+                len(cac_bang[ten]),
+            )
+
+        return cac_bang
+
+    def chay(self) -> pd.DataFrame:
+        """Doc cac nguon va ghep theo cau hinh.
+
+        Tham so:
+            Khong co.
+
+        Tra ve:
+            Bang du lieu sau khi ghep cac nguon.
+
+        Ngoai le:
+            CauHinhError: Khi cau hinh ghep khong hop le.
+            BangRongError: Khi bang nguon rong.
+            ThieuCotError: Khi thieu cot khoa.
+            KhoaTrungError: Khi khoa sai quan he da khai bao.
+        """
+        cac_bang = self._doc_nguon()
+        cau_hinh_ghep = self.cau_hinh.lay("nap", "ghep")
+
+        if not isinstance(cau_hinh_ghep, dict):
+            raise CauHinhError("Muc nap.ghep phai la dict.")
+
+        ten_goc = cau_hinh_ghep.get("goc")
+        if not isinstance(ten_goc, str) or ten_goc not in cac_bang:
+            raise CauHinhError(f"Bang goc khong hop le: {ten_goc!r}")
+
+        bang_goc = cac_bang[ten_goc]
+        cac_buoc = cau_hinh_ghep.get("buoc", [])
+        if not isinstance(cac_buoc, list):
+            raise CauHinhError("Muc nap.ghep.buoc phai la danh sach.")
+
+        for buoc in cac_buoc:
+            if not isinstance(buoc, dict):
+                raise CauHinhError("Moi buoc ghep phai la dict.")
+
+            ten_phai = buoc.get("phai")
+            khoa = buoc.get("khoa")
+            quan_he = buoc.get("quan_he")
+
+            if not isinstance(ten_phai, str) or ten_phai not in cac_bang:
+                raise CauHinhError(
+                    f"Nguon ghep phai khong hop le: {ten_phai!r}"
+                )
+            if (
+                not isinstance(khoa, list)
+                or not khoa
+                or not all(isinstance(cot, str) and cot for cot in khoa)
+            ):
+                raise CauHinhError("Danh sach khoa ghep khong hop le.")
+            if not isinstance(quan_he, str):
+                raise CauHinhError("Quan he ghep phai la chuoi.")
+
+            so_dong_truoc = len(bang_goc)
+            bo_ghep = GhepBang(khoa=khoa, quan_he=quan_he)
+            bang_goc = bo_ghep.ghep(bang_goc, cac_bang[ten_phai])
+
+            logger.info(
+                "Da ghep %s vao %s: %d -> %d dong; khoa mo coi=%d",
+                ten_phai,
+                ten_goc,
+                so_dong_truoc,
+                len(bang_goc),
+                bo_ghep.so_khoa_mo_coi,
+            )
+
+        return bang_goc
+
+
 def nap_du_lieu(duong_dan: str | Path) -> pd.DataFrame:
     """Nap cac nguon du lieu tho va hop nhat thanh mot bang.
 
@@ -267,5 +415,9 @@ def nap_du_lieu(duong_dan: str | Path) -> pd.DataFrame:
         ThieuCotError: khi mot nguon thieu cot khoa hoac cot bat buoc.
         KhoaTrungError: khi khoa o bang phai bi trung hoac so dong tang ngoai du kien.
         BangRongError: khi bang nap duoc khong co dong nao.
+        FileNotFoundError: Khi khong tim thay tep nguon.
+        CauHinhError: Khi cau_hinh.yaml khong hop le.
     """
-    raise NotImplementedError("nap_du_lieu chua cai dat")
+    cau_hinh = CauHinh.mac_dinh()
+    trinh_nap = TrinhNap(duong_dan, cau_hinh)
+    return trinh_nap.chay()
