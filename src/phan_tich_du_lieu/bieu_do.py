@@ -11,6 +11,14 @@ import matplotlib.pyplot as plt
 from .lop_co_so import BangRongError, ThieuCotError
 from .phan_tich import COT_BAT_BUOC, _chuan_bi_dac_trung, tong_hop
 
+def _dinh_dang_truc(ax, tieu_de: str, nhan_x: str, nhan_y: str) -> None:
+    """Chuan hoa nhan truc, luoi mo va vien khung cho bieu do."""
+    ax.set_title(tieu_de, fontsize=12, fontweight="bold", pad=10)
+    ax.set_xlabel(nhan_x, fontsize=10)
+    ax.set_ylabel(nhan_y, fontsize=10)
+    ax.grid(True, linestyle="--", alpha=0.4)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
 
 def _kiem_tra_dau_vao(df: pd.DataFrame) -> None:
     """Kiem tra bang rong va thieu cot bat buoc."""
