@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from phan_tich_du_lieu.nap import GhepBang, NapCsv, NapJson
+from phan_tich_du_lieu.nap import GhepBang, NapCsv, NapJson, nap_du_lieu
 from phan_tich_du_lieu.lop_co_so import (
     BangRongError,
     KhoaTrungError,
@@ -208,3 +208,25 @@ def test_ghep_bang_bao_loi_khi_bang_rong():
 
     with pytest.raises(BangRongError):
         bo_ghep.ghep(bang_goc, bang_phai)
+
+
+def test_nap_du_lieu_dung_thu_muc_duoc_truyen(tmp_path):
+    (tmp_path / "olist_orders_dataset.csv").write_text(
+        "order_id,order_status\nA,delivered\nB,shipped\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "olist_order_reviews_dataset.csv").write_text(
+        "order_id,review_score\nA,5\nA,4\nB,3\n",
+        encoding="utf-8",
+    )
+
+    ket_qua = nap_du_lieu(tmp_path)
+
+    mong_doi = pd.DataFrame(
+        {
+            "order_id": ["A", "A", "B"],
+            "order_status": ["delivered", "delivered", "shipped"],
+            "review_score": [5, 4, 3],
+        }
+    )
+    pd.testing.assert_frame_equal(ket_qua, mong_doi)
