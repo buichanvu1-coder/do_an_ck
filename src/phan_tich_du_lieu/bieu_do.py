@@ -20,6 +20,21 @@ def _dinh_dang_truc(ax, tieu_de: str, nhan_x: str, nhan_y: str) -> None:
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
 
+def _lay_tham_so_hinh(cau_hinh: dict | None) -> tuple[int, tuple[float, float]]:
+    """Doc tham so dpi va kich_thuoc tu cau hinh bieu do.
+
+    Tham so:
+        cau_hinh: tu dien cau hinh (co the None).
+
+    Tra ve:
+        Cap (dpi, (chieu_rong, chieu_cao)).
+    """
+    cfg = (cau_hinh or {}).get("bieu_do", cau_hinh or {})
+    dpi = int(cfg.get("dpi", 150))
+    kich_thuoc = cfg.get("kich_thuoc", [8, 5])
+    return dpi, (float(kich_thuoc[0]), float(kich_thuoc[1]))
+
+
 def _kiem_tra_dau_vao(df: pd.DataFrame) -> None:
     """Kiem tra bang rong va thieu cot bat buoc."""
     if df.empty:
