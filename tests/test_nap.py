@@ -212,7 +212,9 @@ def test_ghep_bang_bao_loi_khi_bang_rong():
 
 def test_nap_du_lieu_dung_thu_muc_duoc_truyen(tmp_path):
     (tmp_path / "olist_orders_dataset.csv").write_text(
-        "order_id,order_status\nA,delivered\nB,shipped\n",
+        "order_id,order_status,order_purchase_timestamp\n"
+        "A,delivered,2017-01-01 10:00:00\n"
+        "B,shipped,2017-01-02 11:00:00\n",
         encoding="utf-8",
     )
     (tmp_path / "olist_order_reviews_dataset.csv").write_text(
@@ -226,7 +228,13 @@ def test_nap_du_lieu_dung_thu_muc_duoc_truyen(tmp_path):
         {
             "order_id": ["A", "A", "B"],
             "order_status": ["delivered", "delivered", "shipped"],
+            "order_purchase_timestamp": [
+                "2017-01-01 10:00:00",
+                "2017-01-01 10:00:00",
+                "2017-01-02 11:00:00",
+            ],
             "review_score": [5, 4, 3],
         }
     )
     pd.testing.assert_frame_equal(ket_qua, mong_doi)
+    assert isinstance(ket_qua.loc[0, "order_purchase_timestamp"], str)
