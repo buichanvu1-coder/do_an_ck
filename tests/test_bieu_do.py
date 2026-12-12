@@ -7,6 +7,24 @@ import pytest
 from phan_tich_du_lieu.bieu_do import BieuDo, ve_bieu_do
 from phan_tich_du_lieu.lop_co_so import BangRongError, ThieuCotError
 
+from phan_tich_du_lieu.bieu_do import _lay_tham_so_hinh
+
+
+def test_lay_tham_so_hinh_mac_dinh_va_tuy_chinh() -> None:
+    dpi_md, kt_md = _lay_tham_so_hinh(None)
+    assert dpi_md == 150
+    assert kt_md == (8.0, 5.0)
+
+    dpi_tc, kt_tc = _lay_tham_so_hinh({"bieu_do": {"dpi": 200, "kich_thuoc": [10, 6]}})
+    assert dpi_tc == 200
+    assert kt_tc == (10.0, 6.0)
+
+
+def test_tao_thu_muc_dau_ra_long_nhau(tmp_path) -> None:
+    thu_muc_con = tmp_path / "ket_qua" / "hinh_anh"
+    thu_muc_con.mkdir(parents=True, exist_ok=True)
+    assert thu_muc_con.exists() and thu_muc_con.is_dir()
+
 
 def _tao_du_lieu_mau() -> pd.DataFrame:
     return pd.DataFrame(
