@@ -1,8 +1,8 @@
 import pandas as pd
 import pytest
 
-from phan_tich_du_lieu.bieu_do import ve_bieu_do
-from phan_tich_du_lieu.lop_co_so import BangRongError, ThieuCotError
+from src.phan_tich_du_lieu.bieu_do import ve_bieu_do
+from src.phan_tich_du_lieu.lop_co_so import BangRongError, ThieuCotError
 
 
 def test_ve_bieu_do_luu_du_ba_tep_png(tmp_path):
