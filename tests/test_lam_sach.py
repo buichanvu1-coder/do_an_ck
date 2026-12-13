@@ -51,8 +51,7 @@ def test_lam_sach_bat_bien_va_khu_trung() -> None:
 
     assert len(df_sach) == 2
     assert df_sach["order_id"].is_unique
-    diem_o1 = int(df_sach.loc[df_sach["order_id"]
-                  == "o1", "review_score"].iloc[0])
+    diem_o1 = int(df_sach.loc[df_sach["order_id"] == "o1", "review_score"].iloc[0])
     assert diem_o1 == 5
     assert df_sach.isna().sum().sum() == 0
 

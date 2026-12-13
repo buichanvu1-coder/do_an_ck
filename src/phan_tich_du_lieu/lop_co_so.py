@@ -5,8 +5,9 @@ from __future__ import annotations
 import json
 import logging
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Callable
+from typing import TYPE_CHECKING, Any
 
 import pandas as pd
 
@@ -82,10 +83,7 @@ class BoNap(ABC):
             Khong co.
         """
         so_dong_str = str(self._so_dong) if self._so_dong is not None else "chua_doc"
-        return (
-            f"{self.__class__.__name__}(tep='{self.duong_dan.name}', "
-            f"so_dong={so_dong_str})"
-        )
+        return f"{self.__class__.__name__}(tep='{self.duong_dan.name}', so_dong={so_dong_str})"
 
 
 class QuyTrinh:
@@ -207,13 +205,11 @@ class QuyTrinh:
         ket_qua_cau_hoi = self._ham_tra_loi(df_sach)
 
         so_dong_tho = (
-            len(pd.read_csv(self.tep_trung_gian))
-            if self.tep_trung_gian.is_file()
-            else len(df_sach)
+            len(pd.read_csv(self.tep_trung_gian)) if self.tep_trung_gian.is_file() else len(df_sach)
         )
         tom_tat: dict[str, Any] = {
             "so_dong_tho": int(so_dong_tho),
-            "so_dong_sach": int(len(df_sach)),
+            "so_dong_sach": len(df_sach),
             "ket_qua": ket_qua_cau_hoi,
         }
 
