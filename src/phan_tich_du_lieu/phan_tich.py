@@ -2,6 +2,7 @@
 
 Lop PhanTich se duoc bo sung o giai doan lap trinh loi.
 """
+
 from typing import Any
 
 import pandas as pd
