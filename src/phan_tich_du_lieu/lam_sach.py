@@ -93,23 +93,18 @@ class BoLamSach:
             cau_hinh: doi tuong CauHinh, dict muc lam_sach, hoac None de nap mac dinh.
         """
         cfg = _lay_muc_lam_sach(cau_hinh)
-        self.cot_bat_buoc: list[str] = list(
-            cfg.get("cot_bat_buoc", COT_BAT_BUOC_MAC_DINH)
-        )
+        self.cot_bat_buoc: list[str] = list(cfg.get("cot_bat_buoc", COT_BAT_BUOC_MAC_DINH))
         self.cot_ngay: list[str] = list(
             cfg.get("cot_ngay", cfg.get("cot_thoi_gian", COT_NGAY_MAC_DINH))
         )
         self.dinh_dang_ngay: str | None = cfg.get("dinh_dang_ngay")
-        self.cot_danh_muc: list[str] = list(
-            cfg.get("cot_danh_muc", ["order_status"])
-        )
+        self.cot_danh_muc: list[str] = list(cfg.get("cot_danh_muc", ["order_status"]))
 
         chuan_hoa = cfg.get("chuan_hoa", {})
         if isinstance(chuan_hoa, dict):
             self.bo_dau: bool = bool(chuan_hoa.get("bo_dau", True))
             self.ha_chu: bool = bool(chuan_hoa.get("ha_chu", True))
-            self.cat_khoang_trang: bool = bool(
-                chuan_hoa.get("cat_khoang_trang", True))
+            self.cat_khoang_trang: bool = bool(chuan_hoa.get("cat_khoang_trang", True))
         else:
             self.bo_dau = True
             self.ha_chu = True
@@ -127,9 +122,7 @@ class BoLamSach:
             che_do_giu = str(cau_hinh_giu).strip().lower()
 
         self.giu_ban_ghi: str = ANH_XA_GIU.get(che_do_giu, "last")
-        self.trang_thai_hop_le: list[str] = list(
-            cfg.get("trang_thai_hop_le", ["delivered"])
-        )
+        self.trang_thai_hop_le: list[str] = list(cfg.get("trang_thai_hop_le", ["delivered"]))
         diem_hop_le = cfg.get("diem_hop_le", [1, 5])
         self.diem_toi_thieu: float = float(diem_hop_le[0])
         self.diem_toi_da: float = float(diem_hop_le[1])
@@ -161,9 +154,7 @@ class BoLamSach:
         if bo_dau:
             chuoi = chuoi.replace("đ", "d").replace("Đ", "D")
             chuan_nfd = unicodedata.normalize("NFD", chuoi)
-            chuoi = "".join(
-                ky_tu for ky_tu in chuan_nfd if unicodedata.category(ky_tu) != "Mn"
-            )
+            chuoi = "".join(ky_tu for ky_tu in chuan_nfd if unicodedata.category(ky_tu) != "Mn")
         if ha_chu:
             chuoi = chuoi.lower()
         return chuoi
@@ -182,9 +173,7 @@ class BoLamSach:
             raise BangRongError("Bang du lieu dau vao de lam sach dang rong.")
         cot_thieu = [cot for cot in self.cot_bat_buoc if cot not in df.columns]
         if cot_thieu:
-            raise ThieuCotError(
-                f"Bang du lieu thieu cac cot bat buoc: {', '.join(cot_thieu)}"
-            )
+            raise ThieuCotError(f"Bang du lieu thieu cac cot bat buoc: {', '.join(cot_thieu)}")
 
     def chuan_hoa_kieu_va_chuoi(self, df: pd.DataFrame) -> pd.DataFrame:
         """Ep kieu ngay/so va chuan hoa cac cot danh muc.
@@ -200,9 +189,7 @@ class BoLamSach:
         for cot in self.cot_ngay:
             if cot in ket_qua.columns:
                 hop_le_truoc = int(ket_qua[cot].notna().sum())
-                da_ep = pd.to_datetime(
-                    ket_qua[cot], format=self.dinh_dang_ngay, errors="coerce"
-                )
+                da_ep = pd.to_datetime(ket_qua[cot], format=self.dinh_dang_ngay, errors="coerce")
                 if hop_le_truoc > 0 and int(da_ep.notna().sum()) == 0:
                     da_ep = pd.to_datetime(ket_qua[cot], errors="coerce")
                 ket_qua[cot] = da_ep
@@ -215,9 +202,7 @@ class BoLamSach:
                     )
 
         if "review_score" in ket_qua.columns:
-            ket_qua["review_score"] = pd.to_numeric(
-                ket_qua["review_score"], errors="coerce"
-            )
+            ket_qua["review_score"] = pd.to_numeric(ket_qua["review_score"], errors="coerce")
 
         for cot in self.khoa_trung:
             if cot in ket_qua.columns:
@@ -254,8 +239,7 @@ class BoLamSach:
         ket_qua = ket_qua.drop_duplicates()
         loai_trung_dong = so_truoc_trung_dong - len(ket_qua)
         if loai_trung_dong > 0:
-            logger.info("Da loai %d dong trung lap hoan toan.",
-                        loai_trung_dong)
+            logger.info("Da loai %d dong trung lap hoan toan.", loai_trung_dong)
 
         if self.cot_sap_xep_giu in ket_qua.columns:
             ket_qua = ket_qua.sort_values(
@@ -266,13 +250,10 @@ class BoLamSach:
                 by="review_creation_date", ascending=True, na_position="first"
             )
 
-        khoa_hop_le = [
-            cot for cot in self.khoa_trung if cot in ket_qua.columns]
+        khoa_hop_le = [cot for cot in self.khoa_trung if cot in ket_qua.columns]
         if khoa_hop_le:
             so_truoc_khoa = len(ket_qua)
-            ket_qua = ket_qua.drop_duplicates(
-                subset=khoa_hop_le, keep=self.giu_ban_ghi
-            )
+            ket_qua = ket_qua.drop_duplicates(subset=khoa_hop_le, keep=self.giu_ban_ghi)
             loai_trung_khoa = so_truoc_khoa - len(ket_qua)
             if loai_trung_khoa > 0:
                 logger.info(
@@ -300,13 +281,11 @@ class BoLamSach:
         ket_qua = df.dropna(subset=self.cot_bat_buoc).copy()
         loai_thieu = so_truoc_thieu - len(ket_qua)
         if loai_thieu > 0:
-            logger.info(
-                "Da loai %d dong thieu gia tri o cot bat buoc.", loai_thieu)
+            logger.info("Da loai %d dong thieu gia tri o cot bat buoc.", loai_thieu)
 
         if self.trang_thai_hop_le and "order_status" in ket_qua.columns:
             so_truoc_tt = len(ket_qua)
-            ket_qua = ket_qua[ket_qua["order_status"].isin(
-                self.trang_thai_hop_le)]
+            ket_qua = ket_qua[ket_qua["order_status"].isin(self.trang_thai_hop_le)]
             loai_tt = so_truoc_tt - len(ket_qua)
             if loai_tt > 0:
                 logger.info(
@@ -331,8 +310,7 @@ class BoLamSach:
                 )
 
         if ket_qua.empty:
-            raise BangRongError(
-                "Khong con dong du lieu nao hop le sau khi lam sach.")
+            raise BangRongError("Khong con dong du lieu nao hop le sau khi lam sach.")
 
         return ket_qua.reset_index(drop=True)
 
@@ -420,23 +398,16 @@ def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:
     ban_ghi_trung = trung_truoc - trung_sau
 
     cot_chung = [cot for cot in truoc.columns if cot in sau.columns]
-    kieu_sai = sum(
-        1 for cot in cot_chung if str(truoc[cot].dtype) != str(sau[cot].dtype)
-    )
+    kieu_sai = sum(1 for cot in cot_chung if str(truoc[cot].dtype) != str(sau[cot].dtype))
 
-    cot_danh_muc = [
-        cot for cot in cot_danh_muc_cfg if cot in truoc.columns and cot in sau.columns
-    ]
+    cot_danh_muc = [cot for cot in cot_danh_muc_cfg if cot in truoc.columns and cot in sau.columns]
     if not cot_danh_muc:
         cot_loai_tru = set(khoa_trung) | set(cot_ngay_cfg)
         cot_danh_muc = [
             cot
             for cot in cot_chung
             if cot not in cot_loai_tru
-            and (
-                pd.api.types.is_string_dtype(truoc[cot])
-                or truoc[cot].dtype == "object"
-            )
+            and (pd.api.types.is_string_dtype(truoc[cot]) or truoc[cot].dtype == "object")
         ]
 
     danh_muc_chuan_hoa = 0

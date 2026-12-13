@@ -1,4 +1,5 @@
 """Doc va kiem tra cau_hinh.yaml; cung cap tham so va duong dan cho moi giai doan."""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -90,7 +91,8 @@ class CauHinh:
             gia_tri = self.lay("chung", khoa)
             if not isinstance(gia_tri, str) or Path(gia_tri).is_absolute():
                 raise CauHinhError(
-                    f"'chung.{khoa}' phai la duong dan tuong doi (chuoi), nhan: {gia_tri!r}")
+                    f"'chung.{khoa}' phai la duong dan tuong doi (chuoi), nhan: {gia_tri!r}"
+                )
         seed = self.lay("chung", "seed")
         if isinstance(seed, bool) or not isinstance(seed, int):
             raise CauHinhError(f"'chung.seed' phai la so nguyen, nhan: {seed!r}")
