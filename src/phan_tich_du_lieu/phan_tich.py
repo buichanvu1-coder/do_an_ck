@@ -1,4 +1,8 @@
-"""Giai doan phan tich: tong hop va tra loi cau hoi bang so."""
+"""Giai doan phan tich: tong hop va tra loi cau hoi bang so.
+
+Lop PhanTich se duoc bo sung o giai doan lap trinh loi.
+"""
+
 from typing import Any
 
 import numpy as np
