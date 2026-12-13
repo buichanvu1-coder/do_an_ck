@@ -8,6 +8,8 @@ import pandas as pd
 from .cau_hinh import CauHinh
 from .lop_co_so import BangRongError, ThieuCotError
 
+plt.switch_backend("Agg")
+
 
 class BieuDo:
     """Tao bieu do cho cau hoi phan tich cua du an."""

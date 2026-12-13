@@ -1,3 +1,6 @@
+from pathlib import Path
+
+import matplotlib
 import pandas as pd
 import pytest
 
@@ -107,6 +110,40 @@ def test_ve_bieu_do_thieu_bang_khong_tao_png(tmp_path):
     thu_muc_hinh = tmp_path / "hinh"
 
     with pytest.raises(ThieuCotError, match="customer_state"):
+        ve_bieu_do(bang, thu_muc_hinh)
+
+    assert not thu_muc_hinh.exists()
+
+
+def test_bieu_do_dung_backend_agg() -> None:
+    assert matplotlib.get_backend().lower() == "agg"
+
+
+def test_ve_bieu_do_bao_loi_khi_khong_ghi_duoc(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    bang = pd.DataFrame(
+        {
+            "order_id": ["A"],
+            "review_score": [5],
+            "customer_state": ["SP"],
+            "order_purchase_timestamp": ["2018-01-01"],
+            "order_delivered_customer_date": ["2018-01-05"],
+            "order_estimated_delivery_date": ["2018-01-06"],
+        }
+    )
+    thu_muc_hinh = tmp_path / "hinh"
+    mkdir_goc = Path.mkdir
+
+    def tu_choi_tao_thu_muc(self: Path, *args, **kwargs) -> None:
+        if self == thu_muc_hinh:
+            raise PermissionError("Khong ghi duoc thu muc anh")
+        mkdir_goc(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "mkdir", tu_choi_tao_thu_muc)
+
+    with pytest.raises(PermissionError, match="Khong ghi duoc"):
         ve_bieu_do(bang, thu_muc_hinh)
 
     assert not thu_muc_hinh.exists()
