@@ -30,10 +30,10 @@ class BieuDo:
             Khong co.
 
         Ngoai le:
-            ValueError: Khi dpi khong phai so nguyen duong.
+            ValueError: Khi dpi khong phai so nguyen tu 150 tro len.
         """
-        if isinstance(dpi, bool) or not isinstance(dpi, int) or dpi <= 0:
-            raise ValueError("dpi phai la so nguyen duong.")
+        if isinstance(dpi, bool) or not isinstance(dpi, int) or dpi < 150:
+            raise ValueError("dpi phai la so nguyen tu 150 tro len.")
         self.dpi = dpi
 
     def kiem_tra_dau_vao(self, df: pd.DataFrame) -> None:
@@ -65,7 +65,7 @@ class BieuDo:
             df: Bang du lieu can ve.
 
         Tra ve:
-            Ban sao co them cot tinh_trang_giao.
+            Ban sao co them cot tinh_trang_giao va so_ngay_tre.
 
         Ngoai le:
             BangRongError: Khi khong con dong co du ngay giao.
@@ -75,20 +75,22 @@ class BieuDo:
         ngay_giao = pd.to_datetime(
             df["order_delivered_customer_date"],
             errors="coerce",
-        )
+        ).dt.normalize()
         ngay_du_kien = pd.to_datetime(
             df["order_estimated_delivery_date"],
             errors="coerce",
-        )
+        ).dt.normalize()
         hop_le = ngay_giao.notna() & ngay_du_kien.notna()
         bang = df.loc[hop_le].copy()
 
         if bang.empty:
             raise BangRongError("Khong co dong hop le de xac dinh tinh trang giao.")
 
+        bang["so_ngay_tre"] = (
+            ngay_giao.loc[hop_le] - ngay_du_kien.loc[hop_le]
+        ).dt.days.clip(lower=0)
         bang["tinh_trang_giao"] = "Dung han"
-        don_tre = ngay_giao.loc[hop_le] > ngay_du_kien.loc[hop_le]
-        bang.loc[don_tre, "tinh_trang_giao"] = "Tre"
+        bang.loc[bang["so_ngay_tre"].gt(0), "tinh_trang_giao"] = "Tre"
         return bang
 
     def ve_diem_danh_gia_theo_tinh_trang(
@@ -268,9 +270,115 @@ class BieuDo:
         plt.close(fig)
         return tep
 
+    def ve_so_don_theo_nhom_ngay_tre(
+        self,
+        df: pd.DataFrame,
+        thu_muc_hinh: str | Path,
+    ) -> Path:
+        """Ve so don hang theo nhom so ngay giao tre.
+
+        Tham so:
+            df: Bang du lieu da lam sach.
+            thu_muc_hinh: Thu muc luu tep PNG.
+
+        Tra ve:
+            Duong dan tep bieu do da luu.
+
+        Ngoai le:
+            BangRongError: Khi khong co du lieu hop le de ve.
+            ThieuCotError: Khi bang thieu cot can ve.
+        """
+        bang = self._tao_nhom_giao(df)
+        nhan = ["Dung han", "Tre 1-3 ngay", "Tre 4-7 ngay", "Tre tren 7 ngay"]
+        bang["nhom_ngay_tre"] = pd.cut(
+            bang["so_ngay_tre"],
+            bins=[-1, 0, 3, 7, float("inf")],
+            labels=nhan,
+        )
+        so_don = (
+            bang.groupby("nhom_ngay_tre", observed=False)["order_id"]
+            .nunique()
+            .reindex(nhan, fill_value=0)
+        )
+
+        fig, truc = plt.subplots(figsize=(9, 5))
+        truc.bar(
+            so_don.index.astype(str),
+            so_don.to_numpy(),
+            color=["#4C78A8", "#F58518", "#E45756", "#B279A2"],
+        )
+        truc.set_title("So don hang theo nhom so ngay tre")
+        truc.set_xlabel("Nhom so ngay tre")
+        truc.set_ylabel("So don hang")
+        truc.tick_params(axis="x", rotation=20)
+        truc.grid(axis="y", alpha=0.3)
+
+        thu_muc = Path(thu_muc_hinh)
+        thu_muc.mkdir(parents=True, exist_ok=True)
+        tep = thu_muc / "so_don_theo_nhom_ngay_tre.png"
+        fig.tight_layout()
+        fig.savefig(tep, dpi=self.dpi)
+        plt.close(fig)
+        return tep
+
+    def ve_ty_le_tre_theo_bang(
+        self,
+        df: pd.DataFrame,
+        thu_muc_hinh: str | Path,
+    ) -> Path:
+        """Ve ty le giao tre theo bang cua khach hang.
+
+        Tham so:
+            df: Bang du lieu da lam sach co cot customer_state.
+            thu_muc_hinh: Thu muc luu tep PNG.
+
+        Tra ve:
+            Duong dan tep bieu do da luu.
+
+        Ngoai le:
+            BangRongError: Khi khong con don hang co bang hop le.
+            ThieuCotError: Khi bang thieu cot can ve.
+        """
+        bang = self._tao_nhom_giao(df)
+        if "customer_state" not in bang.columns:
+            raise ThieuCotError("Bang du lieu thieu cot customer_state.")
+
+        bang["customer_state"] = (
+            bang["customer_state"].astype("string").str.strip().str.upper()
+        )
+        bang = bang.dropna(subset=["customer_state", "order_id"])
+        bang = bang.loc[bang["customer_state"].ne("")]
+        bang = bang.drop_duplicates(subset=["order_id"])
+        if bang.empty:
+            raise BangRongError("Khong co don hang co bang hop le de ve.")
+
+        bang["don_tre"] = bang["so_ngay_tre"].gt(0)
+        ty_le = (
+            bang.groupby("customer_state")["don_tre"]
+            .mean()
+            .mul(100)
+            .sort_values()
+        )
+
+        fig, truc = plt.subplots(figsize=(10, max(5, len(ty_le) * 0.35)))
+        truc.barh(ty_le.index.astype(str), ty_le.to_numpy(), color="#F58518")
+        truc.set_title("Ty le don giao tre theo bang khach hang")
+        truc.set_xlabel("Ty le don giao tre (%)")
+        truc.set_ylabel("Bang khach hang")
+        truc.set_xlim(0, min(100, max(10, ty_le.max() * 1.15)))
+        truc.grid(axis="x", alpha=0.3)
+
+        thu_muc = Path(thu_muc_hinh)
+        thu_muc.mkdir(parents=True, exist_ok=True)
+        tep = thu_muc / "ty_le_giao_tre_theo_bang.png"
+        fig.tight_layout()
+        fig.savefig(tep, dpi=self.dpi)
+        plt.close(fig)
+        return tep
+
 
 def ve_bieu_do(df: pd.DataFrame, thu_muc_hinh: str | Path) -> list[Path]:
-    """Ve va luu ba bieu do PNG, khong goi plt.show().
+    """Ve va luu nam bieu do PNG, khong goi plt.show().
 
     Tham so:
         df: Bang du lieu da lam sach.
@@ -289,10 +397,14 @@ def ve_bieu_do(df: pd.DataFrame, thu_muc_hinh: str | Path) -> list[Path]:
     dpi = cau_hinh.muc("bieu_do").get("dpi", 150)
     bo_ve = BieuDo(dpi=dpi)
     bo_ve.kiem_tra_dau_vao(df)
+    if "customer_state" not in df.columns:
+        raise ThieuCotError("Bang du lieu thieu cot customer_state.")
 
     thu_muc = Path(thu_muc_hinh)
     return [
         bo_ve.ve_diem_danh_gia_theo_tinh_trang(df, thu_muc),
         bo_ve.ve_ty_le_giao_tre_theo_thang(df, thu_muc),
         bo_ve.ve_so_don_hang_theo_thang(df, thu_muc),
+        bo_ve.ve_so_don_theo_nhom_ngay_tre(df, thu_muc),
+        bo_ve.ve_ty_le_tre_theo_bang(df, thu_muc),
     ]

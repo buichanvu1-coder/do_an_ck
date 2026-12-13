@@ -130,7 +130,8 @@ bieu_do:
   kich_thuoc: [10, 6]                          
   dinh_dang: png                               
   danh_sach:                                   
+    - diem_trung_binh_theo_tinh_trang_giao.png
     - ty_le_giao_tre_theo_thang.png
-    - diem_danh_gia_dung_hen_va_tre.png
-    - tuong_quan_thoi_gian_va_diem.png
-    - tang_truong_don_va_ty_le_tre.png
+    - so_don_hang_theo_thang.png
+    - so_don_theo_nhom_ngay_tre.png
+    - ty_le_giao_tre_theo_bang.png
