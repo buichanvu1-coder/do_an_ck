@@ -1,8 +1,8 @@
 import pandas as pd
 import pytest
 
-from phan_tich_du_lieu.nap import GhepBang, NapCsv, NapJson, nap_du_lieu
-from phan_tich_du_lieu.lop_co_so import (
+from src.phan_tich_du_lieu.nap import GhepBang, NapCsv, NapJson, nap_du_lieu
+from src.phan_tich_du_lieu.lop_co_so import (
     BangRongError,
     KhoaTrungError,
     ThieuCotError,
