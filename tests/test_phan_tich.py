@@ -117,8 +117,8 @@ def test_dem_don_duy_nhat_va_thieu_ngay() -> None:
 def test_tich_hop_phan_tich_va_bieu_do(tmp_path) -> None:
     df = _tao_du_lieu_mau()
     kq = tra_loi_cau_hoi(df)
-    duong_dan = ve_bieu_do(df, thu_muc_ra=tmp_path)
+    duong_dan = ve_bieu_do(df, thu_muc_hinh=tmp_path)
     assert kq["tong_so_don"] == 6
-    assert len(duong_dan) >= 1
+    assert len(duong_dan) == 4
     assert all(p.exists() for p in duong_dan)
     
