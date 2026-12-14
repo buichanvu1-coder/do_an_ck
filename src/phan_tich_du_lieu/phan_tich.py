@@ -1,4 +1,8 @@
-"""Giai doan phan tich: tong hop va tra loi cau hoi bang so."""
+"""Giai doan phan tich: tong hop va tra loi cau hoi bang so.
+
+Lop PhanTich se duoc bo sung o giai doan lap trinh loi.
+"""
+
 from typing import Any
 
 import numpy as np
@@ -163,21 +167,21 @@ class PhanTich:
     def __init__(self, cau_hinh: dict[str, Any] | None = None) -> None:
         self.cau_hinh = cau_hinh or {}
 
-    def chay(self, df: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, Any]]:
-        """Thuc hien tong hop theo ky va tinh cac chi so tom tat.
-
-        Tham so:
-            df: bang da lam sach.
-
-        Tra ve:
-            Cap (bang_tong_hop, dict_tom_tat).
-
-        Ngoai le:
-            BangRongError: khi df rong.
-            ThieuCotError: khi df thieu cot bat buoc.
-        """
+    def tong_hop(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Tong hop du lieu theo ky tu cau hinh."""
         ky = str(self.cau_hinh.get("ky_tong_hop", "M"))
         nguong = int(self.cau_hinh.get("nguong_don_toi_thieu", 1))
-        bang = tong_hop(df, ky=ky, nguong_don_toi_thieu=nguong)
-        tom_tat = tra_loi_cau_hoi(df, ky=ky, nguong_don_toi_thieu=nguong)
+        return tong_hop(df, ky=ky, nguong_don_toi_thieu=nguong)
+
+    def tra_loi_cau_hoi(self, df: pd.DataFrame) -> dict[str, Any]:
+        """Tinh cac chi so tom tat tra loi cau hoi nghien cuu."""
+        ky = str(self.cau_hinh.get("ky_tong_hop", "M"))
+        nguong = int(self.cau_hinh.get("nguong_don_toi_thieu", 1))
+        return tra_loi_cau_hoi(df, ky=ky, nguong_don_toi_thieu=nguong)
+
+    def chay(self, df: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, Any]]:
+        """Thuc hien tong hop theo ky va tinh cac chi so tom tat."""
+        bang = self.tong_hop(df)
+        tom_tat = self.tra_loi_cau_hoi(df)
         return bang, tom_tat
+

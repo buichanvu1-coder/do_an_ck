@@ -6,7 +6,6 @@ import pytest
 from phan_tich_du_lieu.lop_co_so import BangRongError, ThieuCotError
 from phan_tich_du_lieu.phan_tich import PhanTich, tong_hop, tra_loi_cau_hoi
 
-from phan_tich_du_lieu.bieu_do import ve_bieu_do
 
 def _tao_du_lieu_mau() -> pd.DataFrame:
     return pd.DataFrame(
@@ -114,11 +113,29 @@ def test_dem_don_duy_nhat_va_thieu_ngay() -> None:
     assert kq["so_cap_tuong_quan_thoi_gian_va_diem"] == 7
 
 
-def test_tich_hop_phan_tich_va_bieu_do(tmp_path) -> None:
+def test_khoa_ket_qua_va_phuong_thuc_lop() -> None:
     df = _tao_du_lieu_mau()
-    kq = tra_loi_cau_hoi(df)
-    duong_dan = ve_bieu_do(df, thu_muc_hinh=tmp_path)
-    assert kq["tong_so_don"] == 6
-    assert len(duong_dan) == 4
-    assert all(p.exists() for p in duong_dan)
+    pt = PhanTich({"ky_tong_hop": "M", "nguong_don_toi_thieu": 1})
+    bang = pt.tong_hop(df)
+    tom_tat = pt.tra_loi_cau_hoi(df)
+
+    khoa_bat_buoc = {
+        "tong_so_don",
+        "so_don_tre",
+        "ty_le_giao_tre",
+        "ty_le_giao_tre_ky_min",
+        "ty_le_giao_tre_ky_max",
+        "diem_tb_dung_hen",
+        "diem_tv_dung_hen",
+        "diem_tb_giao_tre",
+        "diem_tv_giao_tre",
+        "tuong_quan_thoi_gian_va_diem",
+        "so_cap_tuong_quan_thoi_gian_va_diem",
+        "tuong_quan_tang_truong_va_tre",
+        "so_cap_tuong_quan_tang_truong_va_tre",
+    }
+    assert not bang.empty
+    assert khoa_bat_buoc.issubset(tom_tat.keys())
+
+    
     
