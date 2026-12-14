@@ -1,12 +1,17 @@
+import sys
+from pathlib import Path
+
 import pandas as pd
 import pytest
 
-from src.phan_tich_du_lieu.nap import GhepBang, NapCsv, NapJson, nap_du_lieu
-from src.phan_tich_du_lieu.lop_co_so import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from phan_tich_du_lieu.lop_co_so import (
     BangRongError,
     KhoaTrungError,
     ThieuCotError,
 )
+from phan_tich_du_lieu.nap import GhepBang, NapCsv, NapJson, nap_du_lieu
 
 
 def test_nap_csv_doc_file_hop_le(tmp_path):
