@@ -1,4 +1,12 @@
+<<<<<<< HEAD
 """Giai doan ve bieu do. Chi tep nay duoc ghi hinh ra dia."""
+=======
+"""Giai doan ve bieu do. Chi tep nay duoc ghi hinh ra dia.
+
+Lop BieuDo se duoc bo sung o giai doan lap trinh loi.
+"""
+
+>>>>>>> main
 from pathlib import Path
 from typing import Any
 
