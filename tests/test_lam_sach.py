@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
 import pandas as pd
 import pytest
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from phan_tich_du_lieu.lam_sach import lam_sach, thong_ke_lam_sach
 from phan_tich_du_lieu.lop_co_so import BangRongError, ThieuCotError
 
