@@ -6,6 +6,7 @@ import pytest
 from phan_tich_du_lieu.lop_co_so import BangRongError, ThieuCotError
 from phan_tich_du_lieu.phan_tich import PhanTich, tong_hop, tra_loi_cau_hoi
 
+from phan_tich_du_lieu.bieu_do import ve_bieu_do
 
 def _tao_du_lieu_mau() -> pd.DataFrame:
     return pd.DataFrame(
@@ -111,3 +112,13 @@ def test_dem_don_duy_nhat_va_thieu_ngay() -> None:
     kq = tra_loi_cau_hoi(df_mo_rong)
     assert kq["tong_so_don"] == 7
     assert kq["so_cap_tuong_quan_thoi_gian_va_diem"] == 7
+
+
+def test_tich_hop_phan_tich_va_bieu_do(tmp_path) -> None:
+    df = _tao_du_lieu_mau()
+    kq = tra_loi_cau_hoi(df)
+    duong_dan = ve_bieu_do(df, thu_muc_hinh=tmp_path)
+    assert kq["tong_so_don"] == 6
+    assert len(duong_dan) == 4
+    assert all(p.exists() for p in duong_dan)
+    
