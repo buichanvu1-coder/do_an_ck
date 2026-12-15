@@ -23,21 +23,29 @@ class BieuDo:
         "order_estimated_delivery_date",
     )
 
-    def __init__(self, dpi: int = 150) -> None:
+    def __init__(self, dpi: int = 150, nguong_don_toi_thieu: int = 1) -> None:
         """Khoi tao lop ve bieu do.
 
         Tham so:
             dpi: Do phan giai khi luu hinh.
+            nguong_don_toi_thieu: So don duy nhat toi thieu de hien mot thang.
 
         Tra ve:
             Khong co.
 
         Ngoai le:
-            ValueError: Khi dpi khong phai so nguyen tu 150 tro len.
+            ValueError: Khi dpi duoi 150 hoac nguong don khong hop le.
         """
         if isinstance(dpi, bool) or not isinstance(dpi, int) or dpi < 150:
             raise ValueError("dpi phai la so nguyen tu 150 tro len.")
+        if (
+            isinstance(nguong_don_toi_thieu, bool)
+            or not isinstance(nguong_don_toi_thieu, int)
+            or nguong_don_toi_thieu < 1
+        ):
+            raise ValueError("nguong_don_toi_thieu phai la so nguyen duong.")
         self.dpi = dpi
+        self.nguong_don_toi_thieu = nguong_don_toi_thieu
 
     def kiem_tra_dau_vao(self, df: pd.DataFrame) -> None:
         """Kiem tra bang co du lieu va cac cot can cho bieu do.
@@ -151,6 +159,42 @@ class BieuDo:
         plt.close(fig)
         return tep
 
+    def _tinh_ty_le_tre_theo_thang(self, df: pd.DataFrame) -> pd.Series:
+        """Tinh ty le tre theo thang, moi ma don chi dem mot lan.
+
+        Tham so:
+            df: Bang du lieu da lam sach.
+
+        Tra ve:
+            Ty le phan tram cua cac thang du so don.
+
+        Ngoai le:
+            BangRongError: Khi khong co thang hop le du so don.
+            ThieuCotError: Khi thieu cot can cho bieu do.
+        """
+        bang = self._tao_nhom_giao(df)
+        bang["ngay_dat_hang"] = pd.to_datetime(
+            bang["order_purchase_timestamp"],
+            errors="coerce",
+        )
+        bang = bang.dropna(subset=["order_id", "ngay_dat_hang"])
+        bang = bang.drop_duplicates(subset=["order_id"]).copy()
+        if bang.empty:
+            raise BangRongError("Khong co don hang hoac ngay dat hang hop le de ve.")
+
+        bang["don_tre"] = bang["tinh_trang_giao"].eq("Tre")
+        thong_ke = bang.groupby(bang["ngay_dat_hang"].dt.to_period("M")).agg(
+            so_don=("order_id", "nunique"),
+            ty_le_tre=("don_tre", "mean"),
+        )
+        ty_le = thong_ke.loc[
+            thong_ke["so_don"] >= self.nguong_don_toi_thieu,
+            "ty_le_tre",
+        ].mul(100)
+        if ty_le.empty:
+            raise BangRongError("Khong co thang du so don de ve ty le giao tre.")
+        return ty_le
+
     def ve_ty_le_giao_tre_theo_thang(
         self,
         df: pd.DataFrame,
@@ -169,24 +213,7 @@ class BieuDo:
             BangRongError: Khi khong co du lieu hop le de ve.
             ThieuCotError: Khi bang thieu cot can ve.
         """
-        bang = self._tao_nhom_giao(df)
-        bang["ngay_dat_hang"] = pd.to_datetime(
-            bang["order_purchase_timestamp"],
-            errors="coerce",
-        )
-        bang = bang.dropna(subset=["ngay_dat_hang"]).copy()
-
-        if bang.empty:
-            raise BangRongError(
-                "Khong co ngay dat hang hop le de ve bieu do."
-            )
-
-        bang["don_tre"] = bang["tinh_trang_giao"].eq("Tre")
-        ty_le_tre = (
-            bang.groupby(bang["ngay_dat_hang"].dt.to_period("M"))["don_tre"]
-            .mean()
-            .mul(100)
-        )
+        ty_le_tre = self._tinh_ty_le_tre_theo_thang(df)
 
         fig, truc = plt.subplots(figsize=(10, 5))
         truc.plot(
@@ -401,7 +428,8 @@ def ve_bieu_do(df: pd.DataFrame, thu_muc_hinh: str | Path) -> list[Path]:
     """
     cau_hinh = CauHinh.mac_dinh()
     dpi = cau_hinh.muc("bieu_do").get("dpi", 150)
-    bo_ve = BieuDo(dpi=dpi)
+    nguong_don = cau_hinh.muc("phan_tich").get("nguong_don_toi_thieu", 1)
+    bo_ve = BieuDo(dpi=dpi, nguong_don_toi_thieu=nguong_don)
     bo_ve.kiem_tra_dau_vao(df)
     if "customer_state" not in df.columns:
         raise ThieuCotError("Bang du lieu thieu cot customer_state.")

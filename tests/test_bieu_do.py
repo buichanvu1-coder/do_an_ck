@@ -100,6 +100,32 @@ def test_bieu_do_yeu_cau_dpi_toi_thieu_150(dpi):
         BieuDo(dpi=dpi)
 
 
+def test_ty_le_thang_dem_don_duy_nhat_va_loc_thang_it_don():
+    bang = pd.DataFrame(
+        {
+            "order_id": ["A", "A", "B", "C", "D", "E"],
+            "review_score": [5, 4, 1, 5, 2, 2],
+            "order_purchase_timestamp": [
+                "2018-01-01", "2018-01-01", "2018-01-02",
+                "2018-02-01", "2018-02-02", "2018-03-01",
+            ],
+            "order_delivered_customer_date": [
+                "2018-01-04", "2018-01-04", "2018-01-07",
+                "2018-02-04", "2018-02-07", "2018-03-07",
+            ],
+            "order_estimated_delivery_date": [
+                "2018-01-05", "2018-01-05", "2018-01-05",
+                "2018-02-05", "2018-02-05", "2018-03-05",
+            ],
+        }
+    )
+
+    ty_le = BieuDo(nguong_don_toi_thieu=2)._tinh_ty_le_tre_theo_thang(bang)
+
+    assert [str(thang) for thang in ty_le.index] == ["2018-01", "2018-02"]
+    assert ty_le.tolist() == [50.0, 50.0]
+
+
 def test_ve_bieu_do_thieu_bang_khong_tao_png(tmp_path):
     bang = pd.DataFrame(
         {
