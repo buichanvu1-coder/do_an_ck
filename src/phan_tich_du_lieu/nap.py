@@ -1,6 +1,7 @@
 """Giai doan nap: doc cac nguon tho va hop nhat thanh mot bang.
 
 """
+import hashlib
 import logging
 from collections.abc import Sequence
 from pathlib import Path
@@ -274,6 +275,45 @@ class TrinhNap:
         self.duong_dan = Path(duong_dan)
         self.cau_hinh = cau_hinh
 
+    def _kiem_tra_sha256(self) -> None:
+        """Doi chieu SHA-256 cua raw chinh voi cau_hinh.yaml.
+
+        Tham so:
+            Khong co.
+
+        Tra ve:
+            Khong co.
+
+        Ngoai le:
+            CauHinhError: Khi ma bam khai bao sai hoac tep raw da doi.
+            FileNotFoundError: Khi thieu tep raw da khai bao.
+        """
+        if self.duong_dan.resolve() != self.cau_hinh.thu_muc_tho.resolve():
+            return
+
+        ma_bam = self.cau_hinh.lay("nap", "sha256")
+        if not isinstance(ma_bam, dict) or not ma_bam:
+            raise CauHinhError("Muc nap.sha256 phai la dict khong rong.")
+
+        for ten_tep, ma_mong_doi in ma_bam.items():
+            if (
+                not isinstance(ten_tep, str)
+                or Path(ten_tep).name != ten_tep
+                or not isinstance(ma_mong_doi, str)
+                or len(ma_mong_doi) != 64
+                or any(ky_tu not in "0123456789abcdefABCDEF" for ky_tu in ma_mong_doi)
+            ):
+                raise CauHinhError(f"Ma SHA-256 khong hop le cho tep {ten_tep!r}.")
+
+            tep = self.duong_dan / ten_tep
+            if not tep.is_file():
+                raise FileNotFoundError(f"Khong tim thay tep raw de kiem SHA-256: {tep}")
+            with tep.open("rb") as du_lieu:
+                ma_thuc_te = hashlib.file_digest(du_lieu, "sha256").hexdigest()
+            if ma_thuc_te != ma_mong_doi.lower():
+                raise CauHinhError(f"SHA-256 khong khop cho tep raw: {tep}")
+            logger.info("SHA-256 khop: %s", ten_tep)
+
     def _doc_nguon(self) -> dict[str, pd.DataFrame]:
         """Doc cac nguon du lieu duoc khai bao trong YAML.
 
@@ -334,11 +374,13 @@ class TrinhNap:
             Bang du lieu sau khi ghep cac nguon.
 
         Ngoai le:
-            CauHinhError: Khi cau hinh ghep khong hop le.
+            CauHinhError: Khi cau hinh ghep sai hoac SHA-256 raw lech.
+            FileNotFoundError: Khi thieu tep raw da khai bao.
             BangRongError: Khi bang nguon rong.
             ThieuCotError: Khi thieu cot khoa.
             KhoaTrungError: Khi khoa sai quan he da khai bao.
         """
+        self._kiem_tra_sha256()
         cac_bang = self._doc_nguon()
         cau_hinh_ghep = self.cau_hinh.lay("nap", "ghep")
 
@@ -390,6 +432,7 @@ class TrinhNap:
                 bo_ghep.so_khoa_mo_coi,
             )
 
+        self._kiem_tra_sha256()
         return bang_goc
 
 

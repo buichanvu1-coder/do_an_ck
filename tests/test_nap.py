@@ -1,3 +1,4 @@
+import hashlib
 import sys
 from pathlib import Path
 
@@ -6,12 +7,14 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from phan_tich_du_lieu.cau_hinh import CauHinh
 from phan_tich_du_lieu.lop_co_so import (
     BangRongError,
+    CauHinhError,
     KhoaTrungError,
     ThieuCotError,
 )
-from phan_tich_du_lieu.nap import GhepBang, NapCsv, NapJson, nap_du_lieu
+from phan_tich_du_lieu.nap import GhepBang, NapCsv, NapJson, TrinhNap, nap_du_lieu
 
 
 def test_nap_csv_doc_file_hop_le(tmp_path):
@@ -250,3 +253,38 @@ def test_nap_du_lieu_dung_thu_muc_duoc_truyen(tmp_path, caplog):
     assert isinstance(ket_qua.loc[0, "order_purchase_timestamp"], str)
     assert "NapCsv(tep='olist_orders_dataset.csv', so_dong=2)" in caplog.text
     assert "trai=2, phai=3, ket_qua=3; khoa_mo_coi_phai=0" in caplog.text
+
+
+def test_trinh_nap_kiem_sha256_khi_doc_raw_chinh(tmp_path):
+    thu_muc_raw = tmp_path / "data" / "raw"
+    thu_muc_raw.mkdir(parents=True)
+    tep = thu_muc_raw / "don_hang.csv"
+    tep.write_text("order_id\nA\n", encoding="utf-8")
+    ma_bam = hashlib.sha256(tep.read_bytes()).hexdigest()
+    cau_hinh = CauHinh(
+        {
+            "chung": {
+                "thu_muc_tho": "data/raw",
+                "thu_muc_trung_gian": "data/interim",
+                "thu_muc_xu_ly": "data/processed",
+                "thu_muc_ket_qua": "ket_qua",
+                "seed": 2026,
+            },
+            "nap": {
+                "nguon": [{"ten": "don_hang", "loai": "csv", "tep": "don_hang.csv"}],
+                "ghep": {"goc": "don_hang", "buoc": []},
+                "sha256": {"don_hang.csv": ma_bam},
+            },
+            "lam_sach": {},
+            "phan_tich": {},
+            "bieu_do": {},
+        },
+        tmp_path,
+    )
+    trinh_nap = TrinhNap(thu_muc_raw, cau_hinh)
+
+    assert trinh_nap.chay()["order_id"].tolist() == ["A"]
+
+    tep.write_text("order_id\nB\n", encoding="utf-8")
+    with pytest.raises(CauHinhError, match="SHA-256 khong khop"):
+        trinh_nap.chay()
