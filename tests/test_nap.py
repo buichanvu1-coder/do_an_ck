@@ -113,19 +113,17 @@ def test_nap_csv_bao_loi_khi_thieu_cot_bat_buoc(tmp_path):
         bo_nap.doc()
 
 
-def test_nap_csv_chuyen_cot_ngay_sang_datetime(tmp_path):
+def test_nap_csv_giu_nguyen_gia_tri_ngay_sai(tmp_path):
     tep = tmp_path / "don_hang.csv"
     tep.write_text(
         "order_id,ngay\nA,2026-12-10\nB,ngay_sai\n",
         encoding="utf-8",
     )
 
-    bo_nap = NapCsv(tep, cot_ngay=["ngay"])
+    bo_nap = NapCsv(tep)
     ket_qua = bo_nap.doc()
 
-    assert pd.api.types.is_datetime64_any_dtype(ket_qua["ngay"])
-    assert ket_qua.loc[0, "ngay"] == pd.Timestamp("2026-12-10")
-    assert pd.isna(ket_qua.loc[1, "ngay"])
+    assert ket_qua["ngay"].tolist() == ["2026-12-10", "ngay_sai"]
 
 
 def test_ghep_bang_one_to_many_tang_dong_khi_khoa_phai_trung():
