@@ -1,8 +1,12 @@
 """Kiem thu giai doan phan tich."""
+import sys
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from phan_tich_du_lieu.lop_co_so import BangRongError, ThieuCotError
 from phan_tich_du_lieu.phan_tich import PhanTich, tong_hop, tra_loi_cau_hoi
 
@@ -92,7 +96,7 @@ def test_tong_hop_theo_quy_va_loc_nguong() -> None:
     assert bang_quy.loc[0, "so_don"] == 6
 
     bang_loc = tong_hop(df, ky="M", nguong_don_toi_thieu=3)
-    assert bang_loc.empty    
+    assert bang_loc.empty
 
 
 def test_dem_don_duy_nhat_va_thieu_ngay() -> None:
