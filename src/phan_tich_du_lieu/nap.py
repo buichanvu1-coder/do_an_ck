@@ -320,11 +320,7 @@ class TrinhNap:
                 )
 
             cac_bang[ten] = bo_doc.doc()
-            logger.info(
-                "Da nap nguon %s: %d dong",
-                ten,
-                len(cac_bang[ten]),
-            )
+            logger.info("Da nap nguon %s: %r", ten, bo_doc)
 
         return cac_bang
 
@@ -384,10 +380,12 @@ class TrinhNap:
             bang_goc = bo_ghep.ghep(bang_goc, cac_bang[ten_phai])
 
             logger.info(
-                "Da ghep %s vao %s: %d -> %d dong; khoa mo coi=%d",
+                "Da ghep %s vao %s: trai=%d, phai=%d, ket_qua=%d; "
+                "khoa_mo_coi_phai=%d",
                 ten_phai,
                 ten_goc,
                 so_dong_truoc,
+                len(cac_bang[ten_phai]),
                 len(bang_goc),
                 bo_ghep.so_khoa_mo_coi,
             )

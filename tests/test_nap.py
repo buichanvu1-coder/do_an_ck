@@ -213,7 +213,7 @@ def test_ghep_bang_bao_loi_khi_bang_rong():
         bo_ghep.ghep(bang_goc, bang_phai)
 
 
-def test_nap_du_lieu_dung_thu_muc_duoc_truyen(tmp_path):
+def test_nap_du_lieu_dung_thu_muc_duoc_truyen(tmp_path, caplog):
     (tmp_path / "olist_orders_dataset.csv").write_text(
         "order_id,order_status,order_purchase_timestamp,customer_id\n"
         "A,delivered,2017-01-01 10:00:00,C1\n"
@@ -229,6 +229,7 @@ def test_nap_du_lieu_dung_thu_muc_duoc_truyen(tmp_path):
         encoding="utf-8",
     )
 
+    caplog.set_level("INFO", logger="phan_tich_du_lieu.nap")
     ket_qua = nap_du_lieu(tmp_path)
 
     mong_doi = pd.DataFrame(
@@ -247,3 +248,5 @@ def test_nap_du_lieu_dung_thu_muc_duoc_truyen(tmp_path):
     )
     pd.testing.assert_frame_equal(ket_qua, mong_doi)
     assert isinstance(ket_qua.loc[0, "order_purchase_timestamp"], str)
+    assert "NapCsv(tep='olist_orders_dataset.csv', so_dong=2)" in caplog.text
+    assert "trai=2, phai=3, ket_qua=3; khoa_mo_coi_phai=0" in caplog.text
