@@ -124,12 +124,12 @@ class NapJson(BoNap):
 class GhepBang:
     """Ghep hai bang theo khoa va quan he da khai bao."""
 
-    _QUAN_HE_HOP_LE = {
+    _QUAN_HE_HOP_LE = (
         "one_to_one",
         "one_to_many",
         "many_to_one",
         "many_to_many",
-    }
+    )
 
     def __init__(
         self,
