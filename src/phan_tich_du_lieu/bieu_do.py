@@ -47,6 +47,30 @@ class BieuDo:
         self.dpi = dpi
         self.nguong_don_toi_thieu = nguong_don_toi_thieu
 
+    def _luu(self, fig: plt.Figure, thu_muc_hinh: str | Path, ten_tep: str) -> Path:
+        """Luu bieu do PNG va dong Figure ke ca khi luu that bai.
+
+        Tham so:
+            fig: Figure can luu.
+            thu_muc_hinh: Thu muc chua anh.
+            ten_tep: Ten tep PNG.
+
+        Tra ve:
+            Duong dan anh da luu.
+
+        Ngoai le:
+            OSError: Khi khong tao duoc thu muc hoac khong ghi duoc anh.
+        """
+        thu_muc = Path(thu_muc_hinh)
+        try:
+            thu_muc.mkdir(parents=True, exist_ok=True)
+            tep = thu_muc / ten_tep
+            fig.tight_layout()
+            fig.savefig(tep, dpi=self.dpi)
+            return tep
+        finally:
+            plt.close(fig)
+
     def kiem_tra_dau_vao(self, df: pd.DataFrame) -> None:
         """Kiem tra bang co du lieu va cac cot can cho bieu do.
 
@@ -151,13 +175,7 @@ class BieuDo:
         truc.legend(title="Chi so")
         truc.tick_params(axis="x", rotation=0)
 
-        thu_muc = Path(thu_muc_hinh)
-        thu_muc.mkdir(parents=True, exist_ok=True)
-        tep = thu_muc / "diem_trung_binh_theo_tinh_trang_giao.png"
-        fig.tight_layout()
-        fig.savefig(tep, dpi=self.dpi)
-        plt.close(fig)
-        return tep
+        return self._luu(fig, thu_muc_hinh, "diem_trung_binh_theo_tinh_trang_giao.png")
 
     def _tinh_ty_le_tre_theo_thang(self, df: pd.DataFrame) -> pd.Series:
         """Tinh ty le tre theo thang, moi ma don chi dem mot lan.
@@ -229,13 +247,7 @@ class BieuDo:
         truc.tick_params(axis="x", rotation=45)
         truc.grid(axis="y", alpha=0.3)
 
-        thu_muc = Path(thu_muc_hinh)
-        thu_muc.mkdir(parents=True, exist_ok=True)
-        tep = thu_muc / "ty_le_giao_tre_theo_thang.png"
-        fig.tight_layout()
-        fig.savefig(tep, dpi=self.dpi)
-        plt.close(fig)
-        return tep
+        return self._luu(fig, thu_muc_hinh, "ty_le_giao_tre_theo_thang.png")
 
     def ve_so_don_hang_theo_thang(
         self,
@@ -295,13 +307,7 @@ class BieuDo:
         truc.tick_params(axis="x", rotation=45)
         truc.grid(axis="y", alpha=0.3)
 
-        thu_muc = Path(thu_muc_hinh)
-        thu_muc.mkdir(parents=True, exist_ok=True)
-        tep = thu_muc / "so_don_hang_theo_thang.png"
-        fig.tight_layout()
-        fig.savefig(tep, dpi=self.dpi)
-        plt.close(fig)
-        return tep
+        return self._luu(fig, thu_muc_hinh, "so_don_hang_theo_thang.png")
 
     def ve_so_don_theo_nhom_ngay_tre(
         self,
@@ -346,13 +352,7 @@ class BieuDo:
         truc.tick_params(axis="x", rotation=20)
         truc.grid(axis="y", alpha=0.3)
 
-        thu_muc = Path(thu_muc_hinh)
-        thu_muc.mkdir(parents=True, exist_ok=True)
-        tep = thu_muc / "so_don_theo_nhom_ngay_tre.png"
-        fig.tight_layout()
-        fig.savefig(tep, dpi=self.dpi)
-        plt.close(fig)
-        return tep
+        return self._luu(fig, thu_muc_hinh, "so_don_theo_nhom_ngay_tre.png")
 
     def ve_ty_le_tre_theo_bang(
         self,
@@ -401,13 +401,7 @@ class BieuDo:
         truc.set_xlim(0, min(100, max(10, ty_le.max() * 1.15)))
         truc.grid(axis="x", alpha=0.3)
 
-        thu_muc = Path(thu_muc_hinh)
-        thu_muc.mkdir(parents=True, exist_ok=True)
-        tep = thu_muc / "ty_le_giao_tre_theo_bang.png"
-        fig.tight_layout()
-        fig.savefig(tep, dpi=self.dpi)
-        plt.close(fig)
-        return tep
+        return self._luu(fig, thu_muc_hinh, "ty_le_giao_tre_theo_bang.png")
 
 
 def ve_bieu_do(df: pd.DataFrame, thu_muc_hinh: str | Path) -> list[Path]:
