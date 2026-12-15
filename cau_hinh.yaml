@@ -127,3 +127,15 @@ phan_tich:
 
 bieu_do:
   dpi: 150
+  nguong_don_toi_thieu: 30
+  kich_thuoc: [10, 6]
+  mau:
+    chinh: "#4C78A8"
+    phu: "#F58518"
+    trung_tinh: "#666666"
+  ten_tep:
+    diem: diem_trung_binh_theo_tinh_trang_giao.png
+    ty_le_thang: ty_le_giao_tre_theo_thang.png
+    tang_truong: tang_truong_don_va_ty_le_tre.png
+    tuong_quan: tuong_quan_thoi_gian_va_diem.png
+    ty_le_bang: ty_le_giao_tre_theo_bang.png

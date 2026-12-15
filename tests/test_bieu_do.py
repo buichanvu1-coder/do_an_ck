@@ -38,13 +38,17 @@ def test_ve_bieu_do_luu_du_nam_tep_png(tmp_path):
         }
     )
 
+    bang = pd.concat(
+        [bang.assign(order_id=bang["order_id"] + f"_{lan}") for lan in range(15)],
+        ignore_index=True,
+    )
     tep_hinh = ve_bieu_do(bang, tmp_path)
 
     assert [tep.name for tep in tep_hinh] == [
         "diem_trung_binh_theo_tinh_trang_giao.png",
         "ty_le_giao_tre_theo_thang.png",
-        "so_don_hang_theo_thang.png",
-        "so_don_theo_nhom_ngay_tre.png",
+        "tang_truong_don_va_ty_le_tre.png",
+        "tuong_quan_thoi_gian_va_diem.png",
         "ty_le_giao_tre_theo_bang.png",
     ]
     assert all(tep.is_file() for tep in tep_hinh)
@@ -117,8 +121,11 @@ def test_ty_le_thang_dem_don_duy_nhat_va_loc_thang_it_don():
 
     ty_le = BieuDo(nguong_don_toi_thieu=2)._tinh_ty_le_tre_theo_thang(bang)
 
-    assert [str(thang) for thang in ty_le.index] == ["2018-01", "2018-02"]
-    assert ty_le.tolist() == [50.0, 50.0]
+    assert [str(thang) for thang in ty_le.index] == [
+        "2018-01", "2018-02", "2018-03"
+    ]
+    assert ty_le.iloc[:2].tolist() == [50.0, 50.0]
+    assert pd.isna(ty_le.iloc[2])
 
 
 def test_ve_bieu_do_thieu_bang_khong_tao_png(tmp_path):
@@ -171,3 +178,31 @@ def test_ve_bieu_do_bao_loi_khi_khong_ghi_duoc(
         ve_bieu_do(bang, thu_muc_hinh)
 
     assert not thu_muc_hinh.exists()
+
+
+def test_tang_truong_dung_thang_lien_ke_va_dem_don_duy_nhat():
+    ngay_mua = [
+        "2018-01-01", "2018-01-01", "2018-01-02",
+        "2018-02-01", "2018-02-02", "2018-02-03",
+        "2018-04-01", "2018-04-02",
+    ]
+    ngay = pd.to_datetime(ngay_mua)
+    bang = pd.DataFrame(
+        {
+            "order_id": ["A", "A", "B", "C", "D", "E", "F", "G"],
+            "review_score": [5] * len(ngay_mua),
+            "order_purchase_timestamp": ngay_mua,
+            "order_delivered_customer_date": (ngay + pd.Timedelta(days=5)).astype(str),
+            "order_estimated_delivery_date": (ngay + pd.Timedelta(days=4)).astype(str),
+        }
+    )
+
+    ket_qua = BieuDo(nguong_don_toi_thieu=2)._tinh_tang_truong_va_ty_le_tre(bang)
+
+    assert [str(thang) for thang in ket_qua.index] == [
+        "2018-01", "2018-02", "2018-03", "2018-04"
+    ]
+    assert ket_qua["so_don"].tolist() == [2, 3, 0, 2]
+    assert pd.isna(ket_qua.loc["2018-03", "ty_le_tre"])
+    assert ket_qua.loc["2018-02", "tang_truong"] == pytest.approx(50)
+    assert pd.isna(ket_qua.loc["2018-04", "tang_truong"])
