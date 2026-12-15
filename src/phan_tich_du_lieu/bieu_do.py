@@ -2,13 +2,14 @@
 """
 from pathlib import Path
 
-import matplotlib.pyplot as plt
+import matplotlib
 import pandas as pd
 
 from .cau_hinh import CauHinh
 from .lop_co_so import BangRongError, ThieuCotError
 
-plt.switch_backend("Agg")
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 
 
 class BieuDo:
