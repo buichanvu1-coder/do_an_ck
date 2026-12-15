@@ -101,7 +101,7 @@ class BieuDo:
         df: pd.DataFrame,
         thu_muc_hinh: str | Path,
     ) -> Path:
-        """Ve diem danh gia trung binh theo tinh trang giao hang.
+        """Ve diem trung binh va trung vi theo tinh trang giao hang.
 
         Tham so:
             df: Bang du lieu da lam sach.
@@ -119,25 +119,28 @@ class BieuDo:
             bang["review_score"],
             errors="coerce",
         )
-        diem_tb = (
+        diem = (
             bang.dropna(subset=["review_score"])
             .groupby("tinh_trang_giao")["review_score"]
-            .mean()
+            .agg(["mean", "median"])
+            .rename(columns={"mean": "Trung binh", "median": "Trung vi"})
             .reindex(["Dung han", "Tre"])
         )
 
-        if diem_tb.notna().sum() == 0:
+        if diem["Trung binh"].notna().sum() == 0:
             raise BangRongError("Khong co diem danh gia hop le de ve.")
 
         fig, truc = plt.subplots(figsize=(8, 5))
-        diem_tb.plot(
+        diem.plot(
             kind="bar",
             ax=truc,
             color=["#4C78A8", "#F58518"],
         )
-        truc.set_title("Diem danh gia trung binh theo tinh trang giao")
+        truc.set_title("Diem danh gia theo tinh trang giao")
         truc.set_xlabel("Tinh trang giao")
-        truc.set_ylabel("Diem trung binh")
+        truc.set_ylabel("Diem danh gia (thang 1-5)")
+        truc.set_ylim(0, 5)
+        truc.legend(title="Chi so")
         truc.tick_params(axis="x", rotation=0)
 
         thu_muc = Path(thu_muc_hinh)
