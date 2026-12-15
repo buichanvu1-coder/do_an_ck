@@ -63,12 +63,16 @@ nap:                             # B so huu
   nguon:                         # ten logic, loai doc (csv|json), tep trong thu muc du lieu tho
     - {ten: don_hang, loai: csv, tep: olist_orders_dataset.csv}
     - {ten: danh_gia, loai: csv, tep: olist_order_reviews_dataset.csv}
+    - {ten: khach_hang, loai: csv, tep: olist_customers_dataset.csv}
   ghep:                          # chi ghep, KHONG lam sach
     goc: don_hang
     buoc:
       - phai: danh_gia
         khoa: [order_id]         # ten cot that
         quan_he: one_to_many
+      - phai: khach_hang
+        khoa: [customer_id]
+        quan_he: many_to_one
   
   sha256:                        # de kiem tra data/raw khong doi byte nao
     olist_customers_dataset.csv: "983a422239e1712ded753b3bf9ecf47dc73f144d306029dcfa99e70a226883d2"
@@ -126,7 +130,8 @@ bieu_do:
   kich_thuoc: [10, 6]                          
   dinh_dang: png                               
   danh_sach:                                   
+    - diem_trung_binh_theo_tinh_trang_giao.png
     - ty_le_giao_tre_theo_thang.png
-    - diem_danh_gia_dung_hen_va_tre.png
-    - tuong_quan_thoi_gian_va_diem.png
-    - tang_truong_don_va_ty_le_tre.png
+    - so_don_hang_theo_thang.png
+    - so_don_theo_nhom_ngay_tre.png
+    - ty_le_giao_tre_theo_bang.png

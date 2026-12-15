@@ -17,7 +17,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
-class LoiDoAn(Exception):
+class LoiDoAn(Exception):  # noqa: N818 - ten do de bai quy dinh
     """Ngoai le goc cua do an; chay.py bat lop nay de in thong bao gon."""
 
 
@@ -87,7 +87,7 @@ class BoNap(ABC):
 
 
 class QuyTrinh:
-    """Dieu phoi bon giai doan xu ly du lieu mot chieu doc lap."""
+    """Dieu phoi bon giai doan xu ly du lieu mot chieu, moi giai doan doc tu dia."""
 
     def __init__(
         self,
@@ -126,13 +126,72 @@ class QuyTrinh:
 
     @property
     def tep_trung_gian(self) -> Path:
-        """Duong dan tep du lieu sau giai doan nap."""
-        return self.cau_hinh.thu_muc_trung_gian / "du_lieu_ghep.csv"
+        """Duong dan tep du lieu sau giai doan nap (ten tep lay tu chung.tep_trung_gian)."""
+        return self.cau_hinh.thu_muc_trung_gian / self.cau_hinh.lay("chung", "tep_trung_gian")
 
     @property
     def tep_da_xu_ly(self) -> Path:
-        """Duong dan tep du lieu sau giai doan lam sach."""
-        return self.cau_hinh.thu_muc_xu_ly / "du_lieu_sach.csv"
+        """Duong dan tep du lieu sau giai doan lam sach (chung.tep_da_xu_ly)."""
+        return self.cau_hinh.thu_muc_xu_ly / self.cau_hinh.lay("chung", "tep_da_xu_ly")
+
+    @property
+    def tep_bang_tong_hop(self) -> Path:
+        """Duong dan bang tong hop theo ky (chung.thu_muc_bang, chung.tep_bang_tong_hop)."""
+        return (
+            self.cau_hinh.thu_muc_ket_qua
+            / self.cau_hinh.lay("chung", "thu_muc_bang")
+            / self.cau_hinh.lay("chung", "tep_bang_tong_hop")
+        )
+
+    @property
+    def tep_tom_tat(self) -> Path:
+        """Duong dan tom_tat.json (chung.tep_tom_tat)."""
+        return self.cau_hinh.thu_muc_ket_qua / self.cau_hinh.lay("chung", "tep_tom_tat")
+
+    @property
+    def thu_muc_hinh(self) -> Path:
+        """Thu muc luu bieu do PNG (chung.thu_muc_hinh)."""
+        return self.cau_hinh.thu_muc_ket_qua / self.cau_hinh.lay("chung", "thu_muc_hinh")
+
+    @staticmethod
+    def _yeu_cau_tep(tep: Path, giai_doan_truoc: str) -> None:
+        """Bao loi ro rang khi giai doan truoc chua tao tep dau vao.
+
+        Tham so:
+            tep: Duong dan tep dau vao can co.
+            giai_doan_truoc: Ten giai doan phai chay truoc (dang --giai-doan).
+
+        Tra ve:
+            Khong co.
+
+        Ngoai le:
+            FileNotFoundError: Khi tep khong ton tai.
+        """
+        if not tep.is_file():
+            raise FileNotFoundError(
+                f"Khong tim thay {tep}. Can chay '--giai-doan {giai_doan_truoc}' truoc."
+            )
+
+    def _cap_nhat_tom_tat(self, **muc_moi: Any) -> dict[str, Any]:
+        """Doc tom_tat.json (neu co), gop cac muc moi va ghi lai.
+
+        Tham so:
+            muc_moi: Cac khoa cap ngoai can ghi hoac cap nhat.
+
+        Tra ve:
+            Noi dung tom_tat.json sau khi gop.
+
+        Ngoai le:
+            ValueError: Khi tom_tat.json co san nhung khong phai JSON hop le.
+        """
+        tep = self.tep_tom_tat
+        tom_tat: dict[str, Any] = {}
+        if tep.is_file():
+            tom_tat = json.loads(tep.read_text(encoding="utf-8"))
+        tom_tat.update(muc_moi)
+        tep.parent.mkdir(parents=True, exist_ok=True)
+        tep.write_text(json.dumps(tom_tat, ensure_ascii=False, indent=2), encoding="utf-8")
+        return tom_tat
 
     def chay_nap(self) -> pd.DataFrame:
         """Chay giai doan 1: nap cac nguon tu thu muc tho va luu ra interim.
@@ -155,7 +214,7 @@ class QuyTrinh:
         return df_tho
 
     def chay_lam_sach(self) -> pd.DataFrame:
-        """Chay giai doan 2: doc tu interim, lam sach va luu ra processed.
+        """Chay giai doan 2: doc tu interim, lam sach, luu ra processed va ghi tom_tat.json.
 
         Tham so:
             Khong co.
@@ -168,10 +227,7 @@ class QuyTrinh:
             LoiDoAn: Khi du lieu dau vao rong hoac thieu cot bat buoc.
         """
         logger.info("Bat dau giai doan: lam-sach")
-        if not self.tep_trung_gian.is_file():
-            raise FileNotFoundError(
-                f"Khong tim thay {self.tep_trung_gian}. Can chay '--giai-doan nap' truoc."
-            )
+        self._yeu_cau_tep(self.tep_trung_gian, "nap")
         df_truoc = pd.read_csv(self.tep_trung_gian)
         df_sau = self._ham_lam_sach(df_truoc)
         thong_ke = self._ham_thong_ke(df_truoc, df_sau)
@@ -180,49 +236,37 @@ class QuyTrinh:
         self.tep_da_xu_ly.parent.mkdir(parents=True, exist_ok=True)
         df_sau.to_csv(self.tep_da_xu_ly, index=False)
         logger.info("Da ghi %d dong sach vao %s", len(df_sau), self.tep_da_xu_ly)
+
+        self._cap_nhat_tom_tat(
+            so_dong_tho=len(df_truoc),
+            so_dong_sach=len(df_sau),
+            thong_ke_lam_sach=thong_ke,
+        )
         return df_sau
 
     def chay_phan_tich(self) -> tuple[pd.DataFrame, dict[str, Any]]:
-        """Chay giai doan 3: doc tu processed, xuat bang CSV va tom_tat.json.
+        """Chay giai doan 3: doc tu processed, xuat bang CSV va cap nhat tom_tat.json.
 
         Tham so:
             Khong co.
 
         Tra ve:
-            Cap (bang tong hop theo ky, dict tom tat ket qua).
+            Cap (bang tong hop theo ky, noi dung tom_tat.json sau khi cap nhat).
 
         Ngoai le:
             FileNotFoundError: Khi chua co tep da xu ly tu giai doan lam-sach.
             LoiDoAn: Khi du lieu phan tich bi loi.
         """
         logger.info("Bat dau giai doan: phan-tich")
-        if not self.tep_da_xu_ly.is_file():
-            raise FileNotFoundError(
-                f"Khong tim thay {self.tep_da_xu_ly}. Can chay '--giai-doan lam-sach' truoc."
-            )
+        self._yeu_cau_tep(self.tep_da_xu_ly, "lam-sach")
         df_sach = pd.read_csv(self.tep_da_xu_ly)
         df_tong_hop = self._ham_tong_hop(df_sach)
         ket_qua_cau_hoi = self._ham_tra_loi(df_sach)
 
-        so_dong_tho = (
-            len(pd.read_csv(self.tep_trung_gian)) if self.tep_trung_gian.is_file() else len(df_sach)
-        )
-        tom_tat: dict[str, Any] = {
-            "so_dong_tho": int(so_dong_tho),
-            "so_dong_sach": len(df_sach),
-            "ket_qua": ket_qua_cau_hoi,
-        }
+        self.tep_bang_tong_hop.parent.mkdir(parents=True, exist_ok=True)
+        df_tong_hop.to_csv(self.tep_bang_tong_hop, index=False)
 
-        thu_muc_bang = self.cau_hinh.thu_muc_ket_qua / "bang"
-        thu_muc_bang.mkdir(parents=True, exist_ok=True)
-        df_tong_hop.to_csv(thu_muc_bang / "tong_hop_theo_ky.csv", index=False)
-
-        tep_tom_tat = self.cau_hinh.thu_muc_ket_qua / "tom_tat.json"
-        tep_tom_tat.parent.mkdir(parents=True, exist_ok=True)
-        tep_tom_tat.write_text(
-            json.dumps(tom_tat, ensure_ascii=False, indent=2),
-            encoding="utf-8",
-        )
+        tom_tat = self._cap_nhat_tom_tat(so_dong_sach=len(df_sach), ket_qua=ket_qua_cau_hoi)
         logger.info("Da xuat ket qua phan tich vao %s", self.cau_hinh.thu_muc_ket_qua)
         return df_tong_hop, tom_tat
 
@@ -240,13 +284,11 @@ class QuyTrinh:
             LoiDoAn: Khi du lieu ve bieu do bi loi.
         """
         logger.info("Bat dau giai doan: bieu-do")
-        if not self.tep_da_xu_ly.is_file():
-            raise FileNotFoundError(
-                f"Khong tim thay {self.tep_da_xu_ly}. Can chay '--giai-doan lam-sach' truoc."
-            )
+        self._yeu_cau_tep(self.tep_da_xu_ly, "lam-sach")
         df_sach = pd.read_csv(self.tep_da_xu_ly)
-        thu_muc_hinh = self.cau_hinh.thu_muc_ket_qua / "hinh"
-        return self._ham_ve_bieu_do(df_sach, thu_muc_hinh)
+        ds_hinh = self._ham_ve_bieu_do(df_sach, self.thu_muc_hinh)
+        logger.info("Da luu %d bieu do vao %s", len(ds_hinh), self.thu_muc_hinh)
+        return ds_hinh
 
     def chay(self, giai_doan: str) -> None:
         """Dieu huong thuc thi theo ten giai doan.
@@ -260,18 +302,16 @@ class QuyTrinh:
         Ngoai le:
             CauHinhError: Khi ten giai doan khong hop le.
         """
-        if giai_doan == "nap":
-            self.chay_nap()
-        elif giai_doan == "lam-sach":
-            self.chay_lam_sach()
-        elif giai_doan == "phan-tich":
-            self.chay_phan_tich()
-        elif giai_doan == "bieu-do":
-            self.chay_bieu_do()
-        elif giai_doan == "tat-ca":
-            self.chay_nap()
-            self.chay_lam_sach()
-            self.chay_phan_tich()
-            self.chay_bieu_do()
+        cac_giai_doan = {
+            "nap": self.chay_nap,
+            "lam-sach": self.chay_lam_sach,
+            "phan-tich": self.chay_phan_tich,
+            "bieu-do": self.chay_bieu_do,
+        }
+        if giai_doan == "tat-ca":
+            for ham in cac_giai_doan.values():
+                ham()
+        elif giai_doan in cac_giai_doan:
+            cac_giai_doan[giai_doan]()
         else:
             raise CauHinhError(f"Giai doan khong hop le: '{giai_doan}'.")
