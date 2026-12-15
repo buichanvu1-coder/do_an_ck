@@ -8,7 +8,6 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from phan_tich_du_lieu.bieu_do import BieuDo, ve_bieu_do
-from phan_tich_du_lieu.cau_hinh import CauHinh
 from phan_tich_du_lieu.lop_co_so import BangRongError, ThieuCotError
 
 
@@ -41,16 +40,12 @@ def test_ve_bieu_do_luu_du_nam_tep_png(tmp_path):
 
     tep_hinh = ve_bieu_do(bang, tmp_path)
 
-    assert len(tep_hinh) == 5
-    assert {tep.name for tep in tep_hinh} == {
+    assert [tep.name for tep in tep_hinh] == [
         "diem_trung_binh_theo_tinh_trang_giao.png",
         "ty_le_giao_tre_theo_thang.png",
         "so_don_hang_theo_thang.png",
         "so_don_theo_nhom_ngay_tre.png",
         "ty_le_giao_tre_theo_bang.png",
-    }
-    assert [tep.name for tep in tep_hinh] == CauHinh.mac_dinh().muc("bieu_do")[
-        "danh_sach"
     ]
     assert all(tep.is_file() for tep in tep_hinh)
     assert all(tep.stat().st_size > 0 for tep in tep_hinh)
