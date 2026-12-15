@@ -217,13 +217,17 @@ def test_ghep_bang_bao_loi_khi_bang_rong():
 
 def test_nap_du_lieu_dung_thu_muc_duoc_truyen(tmp_path):
     (tmp_path / "olist_orders_dataset.csv").write_text(
-        "order_id,order_status,order_purchase_timestamp\n"
-        "A,delivered,2017-01-01 10:00:00\n"
-        "B,shipped,2017-01-02 11:00:00\n",
+        "order_id,order_status,order_purchase_timestamp,customer_id\n"
+        "A,delivered,2017-01-01 10:00:00,C1\n"
+        "B,shipped,2017-01-02 11:00:00,C2\n",
         encoding="utf-8",
     )
     (tmp_path / "olist_order_reviews_dataset.csv").write_text(
         "order_id,review_score\nA,5\nA,4\nB,3\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "olist_customers_dataset.csv").write_text(
+        "customer_id,customer_state\nC1,SP\nC2,RJ\n",
         encoding="utf-8",
     )
 
@@ -238,7 +242,9 @@ def test_nap_du_lieu_dung_thu_muc_duoc_truyen(tmp_path):
                 "2017-01-01 10:00:00",
                 "2017-01-02 11:00:00",
             ],
+            "customer_id": ["C1", "C1", "C2"],
             "review_score": [5, 4, 3],
+            "customer_state": ["SP", "SP", "RJ"],
         }
     )
     pd.testing.assert_frame_equal(ket_qua, mong_doi)

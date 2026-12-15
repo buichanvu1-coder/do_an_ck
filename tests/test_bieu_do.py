@@ -1,19 +1,21 @@
 import sys
 from pathlib import Path
 
+import matplotlib
 import pandas as pd
 import pytest
-
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from phan_tich_du_lieu.bieu_do import ve_bieu_do
+from phan_tich_du_lieu.bieu_do import BieuDo, ve_bieu_do
+from phan_tich_du_lieu.cau_hinh import CauHinh
 from phan_tich_du_lieu.lop_co_so import BangRongError, ThieuCotError
 
 
-def test_ve_bieu_do_luu_du_ba_tep_png(tmp_path):
+def test_ve_bieu_do_luu_du_nam_tep_png(tmp_path):
     bang = pd.DataFrame(
         {
             "order_id": ["A", "B", "C", "D"],
             "review_score": [5, 1, 4, 3],
+            "customer_state": ["SP", "SP", "RJ", "RJ"],
             "order_purchase_timestamp": [
                 "2018-01-01",
                 "2018-01-10",
@@ -37,7 +39,17 @@ def test_ve_bieu_do_luu_du_ba_tep_png(tmp_path):
 
     tep_hinh = ve_bieu_do(bang, tmp_path)
 
-    assert len(tep_hinh) == 3
+    assert len(tep_hinh) == 5
+    assert {tep.name for tep in tep_hinh} == {
+        "diem_trung_binh_theo_tinh_trang_giao.png",
+        "ty_le_giao_tre_theo_thang.png",
+        "so_don_hang_theo_thang.png",
+        "so_don_theo_nhom_ngay_tre.png",
+        "ty_le_giao_tre_theo_bang.png",
+    }
+    assert [tep.name for tep in tep_hinh] == CauHinh.mac_dinh().muc("bieu_do")[
+        "danh_sach"
+    ]
     assert all(tep.is_file() for tep in tep_hinh)
     assert all(tep.stat().st_size > 0 for tep in tep_hinh)
 
@@ -52,3 +64,87 @@ def test_ve_bieu_do_bao_loi_khi_thieu_cot(tmp_path):
 
     with pytest.raises(ThieuCotError):
         ve_bieu_do(bang, tmp_path)
+
+
+def test_phan_nhom_giao_theo_ngay_khong_theo_gio():
+    bang = pd.DataFrame(
+        {
+            "order_id": ["A", "B"],
+            "review_score": [5, 2],
+            "order_purchase_timestamp": [
+                "2018-01-01 09:00:00",
+                "2018-01-02 09:00:00",
+            ],
+            "order_delivered_customer_date": [
+                "2018-01-05 18:00:00",
+                "2018-01-07 00:01:00",
+            ],
+            "order_estimated_delivery_date": [
+                "2018-01-05 00:00:00",
+                "2018-01-05 00:00:00",
+            ],
+        }
+    )
+
+    ket_qua = BieuDo()._tao_nhom_giao(bang)
+
+    assert ket_qua["so_ngay_tre"].tolist() == [0, 2]
+    assert ket_qua["tinh_trang_giao"].tolist() == ["Dung han", "Tre"]
+
+
+@pytest.mark.parametrize("dpi", [0, 149, True])
+def test_bieu_do_yeu_cau_dpi_toi_thieu_150(dpi):
+    with pytest.raises(ValueError):
+        BieuDo(dpi=dpi)
+
+
+def test_ve_bieu_do_thieu_bang_khong_tao_png(tmp_path):
+    bang = pd.DataFrame(
+        {
+            "order_id": ["A"],
+            "review_score": [5],
+            "order_purchase_timestamp": ["2018-01-01"],
+            "order_delivered_customer_date": ["2018-01-05"],
+            "order_estimated_delivery_date": ["2018-01-06"],
+        }
+    )
+    thu_muc_hinh = tmp_path / "hinh"
+
+    with pytest.raises(ThieuCotError, match="customer_state"):
+        ve_bieu_do(bang, thu_muc_hinh)
+
+    assert not thu_muc_hinh.exists()
+
+
+def test_bieu_do_dung_backend_agg() -> None:
+    assert matplotlib.get_backend().lower() == "agg"
+
+
+def test_ve_bieu_do_bao_loi_khi_khong_ghi_duoc(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    bang = pd.DataFrame(
+        {
+            "order_id": ["A"],
+            "review_score": [5],
+            "customer_state": ["SP"],
+            "order_purchase_timestamp": ["2018-01-01"],
+            "order_delivered_customer_date": ["2018-01-05"],
+            "order_estimated_delivery_date": ["2018-01-06"],
+        }
+    )
+    thu_muc_hinh = tmp_path / "hinh"
+    mkdir_goc = Path.mkdir
+
+    def tu_choi_tao_thu_muc(self: Path, *args, **kwargs) -> None:
+        if self == thu_muc_hinh:
+            raise PermissionError("Khong ghi duoc thu muc anh")
+        mkdir_goc(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "mkdir", tu_choi_tao_thu_muc)
+
+    with pytest.raises(PermissionError, match="Khong ghi duoc"):
+        ve_bieu_do(bang, thu_muc_hinh)
+
+    assert not thu_muc_hinh.exists()
