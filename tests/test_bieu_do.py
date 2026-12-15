@@ -1,8 +1,11 @@
+import sys
 from pathlib import Path
 
 import matplotlib
 import pandas as pd
 import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from phan_tich_du_lieu.bieu_do import BieuDo, ve_bieu_do
 from phan_tich_du_lieu.cau_hinh import CauHinh
