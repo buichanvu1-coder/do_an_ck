@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -27,6 +28,9 @@ class CauHinh:
             du_lieu: dict doc tu cau_hinh.yaml.
             goc: thu muc goc kho; moi duong dan tuong doi tinh tu day.
 
+        Tra ve:
+            Khong co.
+
         Ngoai le:
             CauHinhError: khi thieu muc/khoa bat buoc hoac gia tri khong hop le.
         """
@@ -37,6 +41,12 @@ class CauHinh:
     @classmethod
     def tu_tep(cls, duong_dan: str | Path) -> CauHinh:
         """Doc cau hinh tu mot tep YAML; thu muc goc kho la thu muc chua tep do.
+
+        Tham so:
+            duong_dan: duong dan toi tep YAML.
+
+        Tra ve:
+            Doi tuong CauHinh da kiem tra hop le.
 
         Ngoai le:
             CauHinhError: khi tep khong ton tai, khong phai YAML hop le, hoac sai cau truc.
@@ -58,11 +68,26 @@ class CauHinh:
         """Doc cau_hinh.yaml o goc kho, tinh tu vi tri tep ma nay (khong dung duong dan tuyet doi).
 
         src/ten_goi/cau_hinh.py -> parents[2] la thu muc goc kho.
+
+        Tham so:
+            Khong co.
+
+        Tra ve:
+            Doi tuong CauHinh doc tu cau_hinh.yaml o goc kho.
+
+        Ngoai le:
+            CauHinhError: khi tep khong ton tai, khong phai YAML hop le, hoac sai cau truc.
         """
         return cls.tu_tep(Path(__file__).resolve().parents[2] / "cau_hinh.yaml")
 
     def muc(self, ten: str) -> dict[str, Any]:
         """Tra ve mot muc cua YAML (vi du 'lam_sach') duoi dang dict.
+
+        Tham so:
+            ten: ten muc cap ngoai cua YAML.
+
+        Tra ve:
+            Dict noi dung cua muc do.
 
         Ngoai le:
             CauHinhError: khi muc khong ton tai hoac khong phai dict.
@@ -75,6 +100,13 @@ class CauHinh:
     def lay(self, muc: str, khoa: str) -> Any:
         """Tra ve gia tri cua khoa trong muc, vi du lay('nap', 'nguon').
 
+        Tham so:
+            muc: ten muc cap ngoai cua YAML.
+            khoa: ten khoa trong muc do.
+
+        Tra ve:
+            Gia tri cua khoa.
+
         Ngoai le:
             CauHinhError: khi muc hoac khoa khong ton tai.
         """
@@ -83,8 +115,39 @@ class CauHinh:
             raise CauHinhError(f"Thieu khoa '{muc}.{khoa}' trong cau_hinh.yaml")
         return noi_dung[khoa]
 
+    def yeu_cau_khoa(self, muc: str, khoa_bat_buoc: Sequence[str]) -> None:
+        """Kiem tra mot muc co du cac khoa ma giai doan goi can, bao het khoa thieu mot lan.
+
+        Moi giai doan tu goi ham nay cho muc cua minh (vi du khi khoi tao lop), de loi
+        YAML lo ra som va day du thay vi vo tung khoa mot luc dang chay.
+
+        Tham so:
+            muc: ten muc cap ngoai cua YAML.
+            khoa_bat_buoc: cac khoa phai co trong muc do.
+
+        Tra ve:
+            Khong co.
+
+        Ngoai le:
+            CauHinhError: khi muc khong ton tai hoac thieu it nhat mot khoa.
+        """
+        noi_dung = self.muc(muc)
+        thieu = [khoa for khoa in khoa_bat_buoc if khoa not in noi_dung]
+        if thieu:
+            raise CauHinhError(f"Thieu khoa {thieu} trong muc '{muc}' cua cau_hinh.yaml")
+
     def _kiem_tra(self) -> None:
-        """Kiem tra cac muc bat buoc, cac khoa thu muc va seed."""
+        """Kiem tra cac muc bat buoc, cac khoa thu muc va seed.
+
+        Tham so:
+            Khong co.
+
+        Tra ve:
+            Khong co.
+
+        Ngoai le:
+            CauHinhError: khi thieu muc/khoa, duong dan khong tuong doi hoac seed khong nguyen.
+        """
         for ten in self.MUC_BAT_BUOC:
             self.muc(ten)
         for khoa in self.KHOA_THU_MUC:
@@ -128,5 +191,15 @@ class CauHinh:
         return self.lay("chung", "seed")
 
     def __repr__(self) -> str:
-        """Hien thu muc goc va cac muc co trong cau hinh, tien cho viec go loi."""
+        """Hien thu muc goc va cac muc co trong cau hinh, tien cho viec go loi.
+
+        Tham so:
+            Khong co.
+
+        Tra ve:
+            Chuoi dang CauHinh(goc=..., muc=[...]).
+
+        Ngoai le:
+            Khong co.
+        """
         return f"CauHinh(goc={self._goc}, muc={sorted(self._du_lieu)})"
