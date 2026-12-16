@@ -1,14 +1,13 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 import numpy as np
 import pandas as pd
 
 from .lop_co_so import BangRongError, CauHinhError, ThieuCotError
 
-if TYPE_CHECKING:
-    from .cau_hinh import CauHinh
+from .cau_hinh import CauHinh
 
 _LOAI_KY = {"M": "thang", "Q": "quy"}
 _GIAY_MOI_DON_VI = {"ngay": 86400.0, "gio": 3600.0}
@@ -256,3 +255,11 @@ class PhanTich:
             "tuong_quan_tang_truong_va_tre": r_tt_tre,
             "so_cap_tuong_quan_tang_truong_va_tre": so_cap_tt_tre,
         }
+def tong_hop(df: pd.DataFrame) -> pd.DataFrame:
+    """Tong hop bang sach theo cac ky trong cau_hinh.yaml."""
+    return PhanTich(CauHinh.mac_dinh()).tong_hop(df)
+
+
+def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, Any]:
+    """Tinh cac chi so tra loi cau hoi nghien cuu tu cau_hinh.yaml."""
+    return PhanTich(CauHinh.mac_dinh()).tra_loi_cau_hoi(df)
