@@ -9,6 +9,13 @@ chung:
   thu_muc_xu_ly: data/processed      # dau ra giai doan lam sach
   thu_muc_ket_qua: ket_qua           # bang, hinh, tom_tat.json, nhat_ky.log
   seed: 2026
+  # Ten tep va thu muc con do QuyTrinh (lop_co_so.py) dung
+  tep_trung_gian: du_lieu_ghep.csv          # nam trong thu_muc_trung_gian
+  tep_da_xu_ly: du_lieu_sach.csv            # nam trong thu_muc_xu_ly
+  thu_muc_bang: bang                        # nam trong thu_muc_ket_qua
+  thu_muc_hinh: hinh                        # nam trong thu_muc_ket_qua
+  tep_bang_tong_hop: tong_hop_theo_ky.csv   # nam trong thu_muc_ket_qua/thu_muc_bang
+  tep_tom_tat: tom_tat.json                 # nam trong thu_muc_ket_qua
 
 khao_sat:                        # muc dung cho notebooks/1.0-khao-sat-ban-dau.ipynb
   # Ten logic (ben trai) -> tep csv trong thu_muc_tho. Code chi dung ten logic.
