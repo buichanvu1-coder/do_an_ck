@@ -9,6 +9,13 @@ chung:
   thu_muc_xu_ly: data/processed      # dau ra giai doan lam sach
   thu_muc_ket_qua: ket_qua           # bang, hinh, tom_tat.json, nhat_ky.log
   seed: 2026
+  # Ten tep va thu muc con do QuyTrinh (lop_co_so.py) dung
+  tep_trung_gian: du_lieu_ghep.csv          # nam trong thu_muc_trung_gian
+  tep_da_xu_ly: du_lieu_sach.csv            # nam trong thu_muc_xu_ly
+  thu_muc_bang: bang                        # nam trong thu_muc_ket_qua
+  thu_muc_hinh: hinh                        # nam trong thu_muc_ket_qua
+  tep_bang_tong_hop: tong_hop_theo_ky.csv   # nam trong thu_muc_ket_qua/thu_muc_bang
+  tep_tom_tat: tom_tat.json                 # nam trong thu_muc_ket_qua
 
 khao_sat:                        # muc dung cho notebooks/1.0-khao-sat-ban-dau.ipynb
   # Ten logic (ben trai) -> tep csv trong thu_muc_tho. Code chi dung ten logic.
@@ -81,16 +88,17 @@ nap:                             # B so huu
     olist_order_reviews_dataset.csv: "012b61c7593e34f51fa614efdf802b9c7056ce6aae5307ddb93236e7cfc797d7"
     olist_orders_dataset.csv: "8df58ef3d2d7e9944010f7beecd9b75367f5588ec6e3c91cec19ae3345ef9ecf"
     olist_sellers_dataset.csv: "1f643d2b950373b85735e7794b20986f528d7a000432e7c6f9bcbb44d0846a0e" 
-lam_sach: 
-  lam_sach:                          # C so huu - quy tac lam sach du lieu hop nhat
-  cot_bat_buoc:                    # cac cot bat buoc phai co va khong duoc thieu gia tri
+lam_sach:                          # C so huu - quy tac lam sach du lieu hop nhat
+  cot_bat_buoc:                    # dong thieu gia tri o cac cot nay bi loai
     - order_id
     - order_status
     - order_purchase_timestamp
     - order_delivered_customer_date
     - order_estimated_delivery_date
     - review_score
-  cot_ngay:                        # cac cot chuoi can ep sang kieu datetime
+  cot_diem: review_score           # cot diem danh gia: ep so va loc theo diem_hop_le
+  cot_trang_thai: order_status     # cot trang thai don: loc theo trang_thai_hop_le
+  cot_ngay:                        # cac cot chuoi can ep sang datetime
     - order_purchase_timestamp
     - order_approved_at
     - order_delivered_carrier_date
@@ -99,19 +107,19 @@ lam_sach:
     - review_creation_date
     - review_answer_timestamp
   dinh_dang_ngay: "%Y-%m-%d %H:%M:%S"  # dinh dang ngay gio chuan cua Olist
-  cot_danh_muc:                    # cac cot danh muc can bo dau, ha chu, cat khoang trang
+  cot_danh_muc:                    # cot danh muc can chuan hoa chuoi
     - order_status
   chuan_hoa:                       # tuy chon chuan hoa chuoi danh muc
     bo_dau: true
     ha_chu: true
     cat_khoang_trang: true
-  khoa_trung: [order_id]           # khoa xac dinh ban ghi trung
+  khoa_trung: [order_id]           # khoa xac dinh ban ghi trung; cung la khoa sap xep cuoi
   giu_ban_ghi:                     # quy tac giu 1 danh gia cho moi don hang
     sap_xep_theo: review_answer_timestamp
+    khoa_phu: [review_id]          # khoa phu de sap xep xac dinh khi trung moc thoi gian
     giu: cuoi                      # cuoi (danh gia moi nhat) | dau (danh gia cu nhat)
   trang_thai_hop_le: [delivered]   # chi giu don da giao thanh cong de tinh giao tre
-  diem_hop_le: [1, 5]              # thang diem danh gia hop le tu 1 den 5 sao
-
+  diem_hop_le: [1, 5]              # [toi_thieu, toi_da] cua thang diem danh gia
 phan_tich:
   cot_ma_don: order_id                         
   cot_ngay_mua: order_purchase_timestamp       
@@ -126,16 +134,34 @@ phan_tich:
   tep_tom_tat: tom_tat.json                    
 
 bieu_do:
-  dpi: 150
-  nguong_don_toi_thieu: 30
-  kich_thuoc: [10, 6]
-  mau:
-    chinh: "#4C78A8"
-    phu: "#F58518"
-    trung_tinh: "#666666"
-  ten_tep:
-    diem: diem_trung_binh_theo_tinh_trang_giao.png
-    ty_le_thang: ty_le_giao_tre_theo_thang.png
-    tang_truong: tang_truong_don_va_ty_le_tre.png
-    tuong_quan: tuong_quan_thoi_gian_va_diem.png
-    ty_le_bang: ty_le_giao_tre_theo_bang.png
+  dpi: 150                                    
+  kich_thuoc: [10, 6]                          
+  dinh_dang: png                               
+  danh_sach:                                   
+    - diem_trung_binh_theo_tinh_trang_giao.png
+    - ty_le_giao_tre_theo_thang.png
+    - diem_danh_gia_dung_hen_va_tre.png
+    - tuong_quan_thoi_gian_va_diem.png
+    - tang_truong_don_va_ty_le_tre.png
+
+phan_tich:                                     # D so huu
+  cot_ma_don: order_id
+  cot_ngay_mua: order_purchase_timestamp
+  cot_ngay_giao: order_delivered_customer_date
+  cot_ngay_du_kien: order_estimated_delivery_date
+  cot_diem: review_score
+  don_vi_thoi_gian: ngay                       # ngay | gio: don vi cua thoi_gian_giao
+  don_vi_tre: ngay                             # ngay | gio: giao_tre so theo ngay (normalize) hay theo gio
+  ky_tong_hop: M                               # ky chinh de tinh tang truong va tuong quan (M | Q)
+  ky_bang: [M, Q]                              # cac ky co mat trong bang tong hop (cot loai_ky: thang | quy)
+  nguong_don_toi_thieu: 30                     # ky co it hon 30 don duy nhat bi loai
+
+bieu_do:
+  dpi: 150                                    
+  kich_thuoc: [10, 6]                          
+  dinh_dang: png                               
+  danh_sach:                                   
+    - ty_le_giao_tre_theo_thang.png
+    - diem_danh_gia_dung_hen_va_tre.png
+    - tuong_quan_thoi_gian_va_diem.png
+    - tang_truong_don_va_ty_le_tre.png
