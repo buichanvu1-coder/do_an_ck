@@ -134,11 +134,16 @@ phan_tich:                                     # D so huu
   nguong_don_toi_thieu: 30                     # ky co it hon 30 don duy nhat bi loai
 
 bieu_do:
-  dpi: 150                                    
-  kich_thuoc: [10, 6]                          
-  dinh_dang: png                               
-  danh_sach:                                   
-    - ty_le_giao_tre_theo_thang.png
-    - diem_danh_gia_dung_hen_va_tre.png
-    - tuong_quan_thoi_gian_va_diem.png
-    - tang_truong_don_va_ty_le_tre.png
+  dpi: 150
+  nguong_don_toi_thieu: 30          # khớp phan_tich.nguong_don_toi_thieu
+  kich_thuoc: [10, 6]
+  mau:
+    chinh: "#4C78A8"
+    phu: "#F58518"
+    trung_tinh: "#7F7F7F"
+  ten_tep:
+    diem: diem_danh_gia_dung_hen_va_tre.png
+    ty_le_thang: ty_le_giao_tre_theo_thang.png
+    tang_truong: tang_truong_don_va_ty_le_tre.png
+    tuong_quan: tuong_quan_thoi_gian_va_diem.png
+    ty_le_bang: ty_le_giao_tre_theo_bang.png
