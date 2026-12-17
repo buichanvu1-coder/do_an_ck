@@ -45,7 +45,7 @@ def test_ve_bieu_do_luu_du_nam_tep_png(tmp_path):
     tep_hinh = ve_bieu_do(bang, tmp_path)
 
     assert [tep.name for tep in tep_hinh] == [
-        "diem_trung_binh_theo_tinh_trang_giao.png",
+        "diem_danh_gia_dung_hen_va_tre.png",
         "ty_le_giao_tre_theo_thang.png",
         "tang_truong_don_va_ty_le_tre.png",
         "tuong_quan_thoi_gian_va_diem.png",
