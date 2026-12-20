@@ -64,7 +64,7 @@ pytest -q                         # chạy kiểm thử
 
 Chạy từng giai đoạn: `python chay.py --giai-doan {nap,lam-sach,phan-tich,bieu-do}`. Mỗi giai đoạn đọc kết quả của giai đoạn trước từ đĩa nên chạy riêng được.
 Tham số nằm trong `cau_hinh.yaml` (chọn tệp khác bằng `--cau-hinh`).
-Thời gian chạy (đo từ `nhat_ky.log`): nạp 6,1 s, làm sạch 7,8 s, phân tích 2,1 s (ba giai đoạn đầu khoảng 16,1 s); giai đoạn biểu đồ <CẦN ĐIỀN: số giây đo được> s; máy <CẦN ĐIỀN: cấu hình máy, ví dụ CPU / RAM / Windows 11>.
+Thời gian chạy (đo từ `nhat_ky.log`): nạp 6,1 s, làm sạch 7,8 s, phân tích 2,1 s (ba giai đoạn đầu khoảng 16,1 s); giai đoạn biểu đồ 3,9 s (toàn bộ pipeline khoảng 20,0 s); máy i5-8365U / RAM 16 GB / Windows 10.
 
 ## Cấu trúc thư mục
 
