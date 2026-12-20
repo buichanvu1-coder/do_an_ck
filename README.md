@@ -1,6 +1,6 @@
 # Phân tích giao hàng trễ và điểm đánh giá trên dữ liệu Olist
 
-Môn MTH10605 - Nhóm 6 - Lớp 24TTH. Thành viên: Bùi Chấn Vũ - 24110274, Lường Thị Hoài Linh - 24110219, Ngô Nguyễn Huy Khương - 24110191, Phạm Ngọc Hải - 24110153.
+Môn MTH10605 - Nhóm 6 - Lớp 24TTH. Thành viên: Bùi Chấn Vũ - 24110274, Lường Thị Hoài Linh - 24110195, Ngô Nguyễn Huy Khương - 24110191, Phạm Ngọc Hải - 24110153.
 
 ## Câu hỏi phân tích
 
