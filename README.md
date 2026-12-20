@@ -16,8 +16,9 @@ Theo từng tháng và quý, tỷ lệ đơn giao trễ và điểm đánh giá 
 
 ## Nguồn dữ liệu
 
-- Bộ dữ liệu: Brazilian E-Commerce Public Dataset by Olist, tải tại <https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce>, giấy phép CC BY-NC-SA 4.0 (dùng phi thương mại, ghi nguồn; phù hợp mục đích học tập).
-- Ba nguồn được ghép bằng `merge` theo khoá có tên (không dùng `concat(axis=1)`):
+- **Bộ dữ liệu:** Brazilian E-Commerce Public Dataset by Olist, tải tại <https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce>, giấy phép CC BY-NC-SA 4.0 (dùng phi thương mại, ghi nguồn; phù hợp mục đích học tập).
+- **Tải nhanh thư mục `data/` của nhóm (Google Drive):** <https://drive.google.com/drive/folders/1WdTwu_8aHfo5p_Fqtvl8TcvOvrYXiAu4?usp=sharing> *(đầy đủ 6 tệp CSV thô đã kiểm tra khớp SHA-256 trong `cau_hinh.yaml`, tải về giải nén/đặt vào đúng cấu trúc `data/` để chạy lại pipeline).*
+- **Ba nguồn được ghép bằng `merge` theo khoá có tên** (không dùng `concat(axis=1)`):
 
 | Nguồn | Tệp | Kích thước | Số dòng × cột | Ghép | Quan hệ |
 |---|---|---|---|---|---|
